@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="148.0mm" height="105.0mm" viewBox="0 0 148.0 105.0">
+  <title>OmaStoic Desk #002 A6 Gift Insert Card</title>
+  <rect x="0" y="0" width="148.0" height="105.0" fill="#F6F3EC"/>
+  <rect x="6.5" y="6.5" width="135.0" height="92.0" fill="none" stroke="#D5CFC3" stroke-width="0.35"/>
+
+  <line x1="74.0" y1="12.5" x2="74.0" y2="23.5" stroke="#1A1917" stroke-width="0.6"/><line x1="68.5" y1="18.0" x2="79.5" y2="18.0" stroke="#1A1917" stroke-width="0.6"/><line x1="60.0" y1="26.0" x2="88.0" y2="26.0" stroke="#9C7A3C" stroke-width="0.45"/>
+
+  <g text-anchor="middle" fill="#1A1917">
+    <text x="74" y="34.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="5.2" font-weight="700" letter-spacing="2.2">OMASTOIC DESK</text>
+    <text x="74" y="40.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.35" fill="#6E6A63" letter-spacing="0.9">EDITION #002 · CRAFTED IN DENMARK FOR ELON</text>
+    <line x1="48" y1="46.2" x2="100" y2="46.2" stroke="#9C7A3C" stroke-width="0.35"/>
+
+    <text x="74" y="55.5" font-family="DejaVu Serif, Georgia, serif" font-size="3.15" fill="#23211E">One solid block of American walnut. One 219 PPI paper-like E-Ink screen.</text>
+    <text x="74" y="61.5" font-family="DejaVu Serif, Georgia, serif" font-size="3.15" fill="#23211E">One cited Stoic passage each morning — quiet, unweighted by notifications.</text>
+    <text x="74" y="67.5" font-family="DejaVu Serif, Georgia, serif" font-size="3.15" fill="#23211E">Works 100% offline out of the box. Optional USB-C or Wi-Fi settings at /setup.</text>
+
+    <text x="74" y="79.5" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-size="2.75" fill="#59544C">“Non est ad astra mollis e terris via.” — Seneca</text>
+
+    <line x1="22" y1="86.5" x2="126" y2="86.5" stroke="#DDD7CB" stroke-width="0.3"/>
+    <text x="74" y="92.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.15" fill="#59544C" letter-spacing="0.4">OPEN SOURCE HARDWARE &amp; FIRMWARE · MIT + CERN-OHL-P v2</text>
+    <text x="74" y="96.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.3" font-weight="600" fill="#1A1917" letter-spacing="0.3">github.com/rastermanden/omastoic-desk</text>
+  </g>
+</svg>

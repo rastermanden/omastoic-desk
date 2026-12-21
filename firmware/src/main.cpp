@@ -7,6 +7,7 @@
 #include "bq25180_pmic.h"
 #include "quotes_data.h"
 #include "config_ota.h"
+#include "editions.h"
 
 static SSD1677Display epd;
 static RV3028RTC rtc;
@@ -37,6 +38,8 @@ void setup() {
   Serial.begin(115200);
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
 
+  const bool isColdBoot = (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_UNDEFINED);
+
   DeviceConfig cfg;
   cfgOta.load(cfg);
 
@@ -53,15 +56,30 @@ void setup() {
     cfgOta.handleWebSerialSession(cfg, 60000);
   }
 
-  // Advance daily quote and refresh 4.26" 219 PPI 4-gray E-Ink
-  cfg.quoteIndex = (cfg.quoteIndex + 1) % BUNDLED_QUOTE_COUNT;
-  cfgOta.save(cfg);
-
-  const StoicQuote& q = BUNDLED_QUOTES[cfg.quoteIndex];
-  renderMuseumCard(q, cfg.portraitStyle);
-
   epd.powerOn();
   epd.init4Gray();
+
+#if OMASTOIC_HAS_CUSTOM_EDITION
+  // Custom edition cold-boot splash (#001 or #002), then immediate transition to curated Stoic corpus
+  if (isColdBoot) {
+    edition_splash::renderEditionBootSplash(framebuffer, SSD1677Display::WIDTH, SSD1677Display::HEIGHT);
+    epd.display4Gray(framebuffer);
+    delay(2500);
+    cfg.quoteIndex = 0; // Start on signature edition quote out of the box (zero setup required)
+  } else {
+    cfg.quoteIndex = (cfg.quoteIndex + 1) % EDITION_QUOTE_COUNT;
+  }
+  cfgOta.save(cfg);
+  const StoicQuote& q = EDITION_QUOTES[cfg.quoteIndex % EDITION_QUOTE_COUNT];
+#else
+  (void)isColdBoot;
+  // Standard generic open-source build: advance daily quote on 4.26" 219 PPI 4-gray E-Ink
+  cfg.quoteIndex = (cfg.quoteIndex + 1) % BUNDLED_QUOTE_COUNT;
+  cfgOta.save(cfg);
+  const StoicQuote& q = BUNDLED_QUOTES[cfg.quoteIndex];
+#endif
+
+  renderMuseumCard(q, cfg.portraitStyle);
   epd.display4Gray(framebuffer);
   epd.deepSleepAndCutRail(); // Cuts +3V3_EPD via TPS22918
 
