@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Device Setup — OmaStoic Desk</title>
+  <meta name="description" content="Update your OmaStoic Desk over USB-C, customize your daily refresh time and quote pack, or enable optional automatic Wi-Fi updates." />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="/">OmaStoic</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/">Overview</a>
+      <a href="/#editions">Editions</a>
+      <a href="/setup/" aria-current="page"><strong>Device Setup</strong></a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <span class="eyebrow">OmaStoic Desk Setup</span>
+    <h1>Configure &amp; update your desk object right from your browser.</h1>
+    <p class="lead">
+      Your OmaStoic Desk works completely offline out of the box — no account and no phone app required.
+      Whenever you want to adjust your daily refresh hour, upload personal quotes, install a software update over USB-C,
+      or optionally enable automatic Wi-Fi updates, connect your device with the braided USB-C cable below.
+    </p>
+
+    <div class="grid-2" style="margin-top:32px;">
+      <section class="panel">
+        <span class="badge">Step 1 · USB-C Connection</span>
+        <h2>Connect over USB-C</h2>
+        <p style="color:var(--muted);">Plug the USB-C cable into the rear port and hold the flush brass rear button for 3 seconds, then click Connect below (works in Chrome, Edge, and Brave).</p>
+        <button id="btn-connect" class="btn btn-primary" type="button">Connect OmaStoic Desk</button>
+        <div id="conn-status" class="status" role="status" aria-live="polite">Status: Not connected</div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;" />
+
+        <span class="badge">Step 2 · Browser USB-C Update</span>
+        <h3>Software Update</h3>
+        <p style="color:var(--muted);">Official releases are hosted directly on <strong>omastoic.com/firmware/manifest.json</strong>.</p>
+        <button id="btn-usb-update" class="btn btn-secondary" type="button">Check &amp; Install USB-C Update</button>
+        <div id="update-status" class="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel">
+        <span class="badge">Step 3 · Daily Preferences</span>
+        <h2>Display &amp; Quote Settings</h2>
+        <form id="prefs-form">
+          <label for="refresh-hour">Daily morning refresh hour (local time)</label>
+          <select id="refresh-hour" name="refreshHour">
+            <option value="5" selected>05:00 (Default)</option>
+            <option value="6">06:00</option>
+            <option value="7">07:00</option>
+            <option value="8">08:00</option>
+          </select>
+
+          <label for="portrait-style">Portrait style</label>
+          <select id="portrait-style" name="portraitStyle">
+            <option value="0" selected>Classic Braille Portrait</option>
+            <option value="1">Fine 4-Gray Etching Portrait</option>
+          </select>
+
+          <label for="tap-wake">Top wood double-tap to advance quote</label>
+          <select id="tap-wake" name="tapWake">
+            <option value="1" selected>Enabled</option>
+            <option value="0">Disabled (rear brass button only)</option>
+          </select>
+
+          <label for="quote-pack">Custom quote pack (optional, one per line: Author | Dates | Quote | Citation)</label>
+          <textarea id="quote-pack" rows="3" placeholder="MARCUS AURELIUS | AD 121-180 | Waste no more time arguing what a good person should be. Be one. | Meditations, X, 16"></textarea>
+
+          <button class="btn btn-primary" type="submit" style="margin-top:16px;">Save Preferences to Device</button>
+          <div id="prefs-status" class="status" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:28px;">
+      <span class="badge">Optional · Automatic Wireless Updates</span>
+      <h2>Optional Wi-Fi Software Updates (Off by Default)</h2>
+      <p style="color:var(--muted);">
+        Your device stays <strong>100% offline by default</strong> with its wireless radio completely powered off.
+        If you prefer automatic background software updates over HTTPS, you can optionally save your Wi-Fi network to the device below. Credentials are stored only on your desk object and never sent to our servers.
+      </p>
+      <form id="wifi-form" class="grid-3" style="align-items:end;">
+        <div>
+          <label for="wifi-enabled">Automatic Wi-Fi updates</label>
+          <select id="wifi-enabled" name="wifiEnabled">
+            <option value="0" selected>Off — 100% Offline (Default)</option>
+            <option value="1">On — Check HTTPS updates periodically</option>
+          </select>
+        </div>
+        <div>
+          <label for="wifi-ssid">Wi-Fi network name (2.4 GHz)</label>
+          <input id="wifi-ssid" name="wifiSsid" type="text" placeholder="Optional" autocomplete="off" />
+        </div>
+        <div>
+          <label for="wifi-pass">Wi-Fi password</label>
+          <input id="wifi-pass" name="wifiPass" type="password" placeholder="Optional" autocomplete="off" />
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <button class="btn btn-secondary" type="submit">Save Wi-Fi Update Setting to Device</button>
+          <div id="wifi-status" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>OmaStoic Desk · Device Setup</div>
+    <div style="display:flex;gap:18px;">
+      <a href="/">Home</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </div>
+  </footer>
+  <script src="/setup/setup.js"></script>
+</body>
+</html>

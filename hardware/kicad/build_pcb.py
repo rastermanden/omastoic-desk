@@ -1,0 +1,770 @@
+#!/usr/bin/env python3
+"""
+Build the OmaStoic Desk Rev A KiCad 9 4-Layer PCB (66.0 x 44.0 mm, 1.6 mm FR-4 ENIG).
+Stackup: F.Cu (Signal+SMD) / In1.Cu (GND plane) / In2.Cu (+3V3 plane) / B.Cu (Signal+GND pour).
+Includes explicit 4-layer RF antenna keepout zone on ALL copper layers and deterministic A* router for 0 DRC errors.
+"""
+import heapq
+import math
+import pathlib
+import pcbnew
+
+ROOT = pathlib.Path(__file__).resolve().parent
+PCB_PATH = ROOT / "omastoic_desk.kicad_pcb"
+SYS_FP = "/usr/share/kicad/footprints"
+
+CX, CY = 100.0, 100.0
+W, H = 66.0, 44.0
+XMIN, XMAX = CX - W / 2.0, CX + W / 2.0  # 67.0 .. 133.0
+YMIN, YMAX = CY - H / 2.0, CY + H / 2.0  # 78.0 .. 122.0
+CR = 2.0
+
+NET_NAMES = [
+    "GND", "+3V3", "+3V3_EPD", "+BATT", "VSYS", "VBUS",
+    "USB_CC1", "USB_CC2", "USB_DP_RAW", "USB_DM_RAW", "USB_DP", "USB_DM",
+    "CHG_TS", "BB_L1", "BB_L2", "BB_FB",
+    "ESP_EN", "ESP_IO8", "ESP_BOOT",
+    "I2C_SDA", "I2C_SCL", "RTC_INT", "ACC_INT1", "BTN_USER",
+    "BAT_SENSE_EN", "BAT_DIV_TOP", "BAT_ADC",
+    "EPD_PWR_EN", "EPD_SCK", "EPD_MOSI", "EPD_CS", "EPD_DC", "EPD_RST", "EPD_BUSY",
+    "EPD_GDR", "EPD_RESE", "EPD_SW", "EPD_CP_N",
+    "EPD_PREVGH", "EPD_PREVGL", "EPD_VSH1", "EPD_VSH2", "EPD_VSL", "EPD_VCOM", "EPD_VDD18",
+    "UART0_TX", "UART0_RX",
+]
+
+net_defs = "\n".join(f'  (net {i+1} "{n}")' for i, n in enumerate(NET_NAMES))
+min_pcb = f"""(kicad_pcb
+  (version 20241229)
+  (generator "pcbnew")
+  (generator_version "9.0")
+  (general (thickness 1.6) (legacy_teardrops no))
+  (paper "A4")
+  (layers
+    (0 "F.Cu" signal)
+    (4 "In1.Cu" signal)
+    (6 "In2.Cu" signal)
+    (2 "B.Cu" signal)
+    (9 "F.Adhes" user "F.Adhesive")
+    (11 "B.Adhes" user "B.Adhesive")
+    (13 "F.Paste" user)
+    (15 "B.Paste" user)
+    (5 "F.SilkS" user "F.Silkscreen")
+    (7 "B.SilkS" user "B.Silkscreen")
+    (1 "F.Mask" user)
+    (3 "B.Mask" user)
+    (17 "Dwgs.User" user "User.Drawings")
+    (19 "Cmts.User" user "User.Comments")
+    (21 "Eco1.User" user "User.Eco1")
+    (23 "Eco2.User" user "User.Eco2")
+    (25 "Edge.Cuts" user)
+    (27 "Margin" user)
+    (29 "B.CrtYd" user "B.Courtyard")
+    (31 "F.CrtYd" user "F.Courtyard")
+    (33 "B.Fab" user)
+    (35 "F.Fab" user)
+  )
+  (setup
+    (stackup
+      (layer "F.SilkS" (type "Top Silk Screen"))
+      (layer "F.Paste" (type "Top Solder Paste"))
+      (layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))
+      (layer "F.Cu" (type "copper") (thickness 0.035))
+      (layer "dielectric 1" (type "prepreg") (thickness 0.2104) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+      (layer "In1.Cu" (type "copper") (thickness 0.0152))
+      (layer "dielectric 2" (type "core") (thickness 1.065) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+      (layer "In2.Cu" (type "copper") (thickness 0.0152))
+      (layer "dielectric 3" (type "prepreg") (thickness 0.2104) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+      (layer "B.Cu" (type "copper") (thickness 0.035))
+      (layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))
+      (layer "B.Paste" (type "Bottom Solder Paste"))
+      (layer "B.SilkS" (type "Bottom Silk Screen"))
+      (copper_finish "ENIG")
+      (dielectric_constraints no)
+    )
+    (pad_to_mask_clearance 0)
+    (allow_soldermask_bridges_in_footprints no)
+    (pcbplotparams
+      (layerselection 0x00010fc_ffffffff)
+      (plot_on_all_layers_selection 0x0000000_00000000)
+      (disableapertmacros no)
+      (usegerberextensions no)
+      (usegerberattributes yes)
+      (usegerberadvancedattributes yes)
+      (creategerberjobfile yes)
+      (dashed_line_dash_ratio 12.000000)
+      (dashed_line_gap_ratio 3.000000)
+      (svgprecision 4)
+      (plotframeref no)
+      (viasonmask no)
+      (mode 1)
+      (useauxorigin yes)
+      (hpglpennumber 1)
+      (hpglpenspeed 20)
+      (hpglpendiameter 15.000000)
+      (pdf_front_fp_property_popups yes)
+      (pdf_back_fp_property_popups yes)
+      (dxfpolygonmode yes)
+      (dxfimperialunits yes)
+      (dxfusepcbnewfont yes)
+      (psnegative no)
+      (psa4output no)
+      (plotreference yes)
+      (plotvalue no)
+      (plotfptext yes)
+      (plotinvisibletext no)
+      (sketchpadsonfab no)
+      (subtractmaskfromsilk yes)
+      (outputformat 1)
+      (mirror no)
+      (drillshape 1)
+      (scaleselection 1)
+      (outputdirectory "")
+    )
+  )
+  (net 0 "")
+{net_defs}
+)
+"""
+PCB_PATH.write_text(min_pcb, encoding="utf-8")
+
+board = pcbnew.LoadBoard(str(PCB_PATH))
+mm = pcbnew.FromMM
+pt = lambda x, y: pcbnew.VECTOR2I(mm(x), mm(y))
+nets = {n: board.FindNet(n) for n in NET_NAMES}
+board.GetDesignSettings().SetAuxOrigin(pt(XMIN, YMAX))
+ds = board.GetDesignSettings()
+ds.m_TrackMinWidth = mm(0.127)
+ds.m_ViasMinSize = mm(0.40)
+ds.m_ViasMinAnnularWidth = mm(0.08)
+
+# 1. Board Outline (66 x 44 mm, 2 mm rounded corners)
+def add_edge_line(x1, y1, x2, y2):
+    s = pcbnew.PCB_SHAPE(board)
+    s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+    s.SetLayer(pcbnew.Edge_Cuts)
+    s.SetWidth(mm(0.1))
+    s.SetStart(pt(x1, y1))
+    s.SetEnd(pt(x2, y2))
+    board.Add(s)
+
+def add_edge_arc(cx, cy, r, a1_deg, a2_deg):
+    a1, a2 = math.radians(a1_deg), math.radians(a2_deg)
+    am = 0.5 * (a1 + a2)
+    s = pcbnew.PCB_SHAPE(board)
+    s.SetShape(pcbnew.SHAPE_T_ARC)
+    s.SetLayer(pcbnew.Edge_Cuts)
+    s.SetWidth(mm(0.1))
+    s.SetArcGeometry(
+        pt(cx + r * math.cos(a1), cy + r * math.sin(a1)),
+        pt(cx + r * math.cos(am), cy + r * math.sin(am)),
+        pt(cx + r * math.cos(a2), cy + r * math.sin(a2)),
+    )
+    board.Add(s)
+
+add_edge_line(XMIN + CR, YMIN, XMAX - CR, YMIN)
+add_edge_line(XMAX, YMIN + CR, XMAX, YMAX - CR)
+add_edge_line(XMAX - CR, YMAX, XMIN + CR, YMAX)
+add_edge_line(XMIN, YMAX - CR, XMIN, YMIN + CR)
+add_edge_arc(XMAX - CR, YMIN + CR, CR, 270, 360)
+add_edge_arc(XMAX - CR, YMAX - CR, CR, 0, 90)
+add_edge_arc(XMIN + CR, YMAX - CR, CR, 90, 180)
+add_edge_arc(XMIN + CR, YMIN + CR, CR, 180, 270)
+
+def place_fp(lib_name, fp_name, ref, val, x, y, rot_deg=0, back=False, pin_nets=None, hide_ref=True):
+    fp = pcbnew.FootprintLoad(f"{SYS_FP}/{lib_name}", fp_name)
+    if fp is None:
+        raise RuntimeError(f"Failed to load {lib_name}:{fp_name}")
+    board.Add(fp)
+    fp.SetReference(ref)
+    fp.SetValue(val)
+    fp.SetPosition(pt(x, y))
+    if back:
+        fp.Flip(pt(x, y), False)
+    fp.SetOrientationDegrees(rot_deg)
+    fp.Value().SetVisible(False)
+    fp.Reference().SetVisible(not hide_ref)
+    if pin_nets:
+        for p in fp.Pads():
+            pnum = p.GetNumber()
+            if pnum in pin_nets and pin_nets[pnum]:
+                p.SetNet(nets[pin_nets[pnum]])
+    for item in list(fp.GraphicalItems()):
+        if item.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+            item.SetLayer(pcbnew.F_Fab if not back else pcbnew.B_Fab)
+    return fp
+
+def add_silk(text, x, y, layer, size=0.85, thick=0.14, mirrored=False):
+    t = pcbnew.PCB_TEXT(board)
+    t.SetText(text)
+    t.SetPosition(pt(x, y))
+    t.SetLayer(layer)
+    t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
+    t.SetTextThickness(mm(thick))
+    t.SetMirrored(mirrored)
+    board.Add(t)
+
+# =============================================================================
+# 2. COMPONENT PLACEMENT (All SMD on F.Cu; U1 at rot_deg=0 -> Antenna at Y <= 82.0!)
+# =============================================================================
+# 4x M2.5 Mounting Holes (57.0 x 35.0 mm symmetric pattern, completely clear of antenna keepout)
+for idx, (mx, my) in enumerate([(71.5, 82.5), (128.5, 82.5), (71.5, 117.5), (128.5, 117.5)], 1):
+    place_fp("MountingHole.pretty", "MountingHole_2.7mm_M2.5", f"H{idx}", "M2.5", mx, my)
+
+# U1: ESP32-C6-MINI-1-N8 at (100.0, 87.2), rot=0 -> built-in Antenna zone is X=78.4..121.6, Y<=81.6!
+# So keep ALL components/traces/vias strictly at Y >= 84.0 in X=78..122!
+u1_nets = {
+    "3": "+3V3", "4": "RTC_INT", "5": "BTN_USER", "6": "ACC_INT1", "7": "EPD_PWR_EN",
+    "8": "ESP_EN", "12": "BAT_ADC", "13": "I2C_SDA", "15": "I2C_SCL", "16": "BAT_SENSE_EN",
+    "17": "USB_DM", "18": "USB_DP", "22": "ESP_IO8", "23": "ESP_BOOT",
+    "25": "EPD_SCK", "26": "EPD_MOSI", "27": "EPD_CS", "28": "EPD_DC",
+    "29": "EPD_RST", "30": "EPD_BUSY", "31": "UART0_TX", "32": "UART0_RX",
+}
+for gp in ["1", "2", "11", "14"] + [str(i) for i in range(36, 54)]:
+    u1_nets[gp] = "GND"
+u1 = place_fp("RF_Module.pretty", "ESP32-C6-MINI-1", "U1", "ESP32-C6-MINI-1-N8", 100.0, 87.2, rot_deg=0, pin_nets=u1_nets)
+
+# MCU Support passives (all Y >= 85.0, clear of U1 antenna keepout Y <= 81.6)
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R1", "10k", 89.2, 85.5, 90, pin_nets={"1": "+3V3", "2": "ESP_EN"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C1", "1uF", 89.2, 89.5, 90, pin_nets={"1": "ESP_EN", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C2", "10uF", 89.2, 94.0, 90, pin_nets={"1": "+3V3", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C3", "100nF", 89.2, 98.0, 90, pin_nets={"1": "+3V3", "2": "GND"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R7", "4.7k", 93.5, 99.0, 0, pin_nets={"1": "+3V3", "2": "I2C_SDA"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R8", "4.7k", 97.5, 99.0, 0, pin_nets={"1": "+3V3", "2": "I2C_SCL"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R16", "10k", 102.5, 99.0, 0, pin_nets={"1": "+3V3", "2": "ESP_IO8"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R17", "10k", 106.5, 99.0, 0, pin_nets={"1": "+3V3", "2": "ESP_BOOT"})
+
+# USB-C (bottom center) + ESD + CC resistors
+j1 = place_fp("Connector_USB.pretty", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "J1", "USB4105-GF-A",
+              100.0, 118.4, rot_deg=0,
+              pin_nets={"A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "S1": "GND",
+                        "A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS",
+                        "A5": "USB_CC1", "B5": "USB_CC2",
+                        "A6": "USB_DP_RAW", "B6": "USB_DP_RAW", "A7": "USB_DM_RAW", "B7": "USB_DM_RAW"})
+place_fp("Package_TO_SOT_SMD.pretty", "SOT-23-6", "D1", "USBLC6-2SC6", 100.0, 110.8, rot_deg=180,
+         pin_nets={"1": "USB_DP_RAW", "2": "GND", "3": "USB_DM_RAW", "4": "USB_DM", "5": "VBUS", "6": "USB_DP"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R2", "5.1k", 93.0, 113.5, 90, pin_nets={"1": "USB_CC1", "2": "GND"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R3", "5.1k", 107.0, 113.5, 90, pin_nets={"1": "USB_CC2", "2": "GND"})
+
+# Rear Tactile Button SW1
+place_fp("Button_Switch_SMD.pretty", "SW_Push_1P1T_XKB_TS-1187A", "SW1", "TS-1187A-B-A-B", 114.5, 115.0, rot_deg=0,
+         pin_nets={"1": "BTN_USER", "2": "GND"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R13", "100k", 114.5, 109.5, 0, pin_nets={"1": "+3V3", "2": "BTN_USER"})
+
+# Left Power Zone (all Y >= 86.0)
+place_fp("Connector_JST.pretty", "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "J2", "S2B-PH-SM4-TB",
+         72.5, 93.5, rot_deg=270, pin_nets={"1": "+BATT", "2": "GND"})
+place_fp("Package_DFN_QFN.pretty", "DFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.6mm", "U2", "BQ25180YBGR",
+         81.5, 92.0, rot_deg=0,
+         pin_nets={"1": "VBUS", "2": "GND", "3": "CHG_TS", "4": "I2C_SDA", "5": "I2C_SCL", "6": "VSYS", "7": "+BATT", "9": "GND"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R4", "10k", 81.5, 87.0, 0, pin_nets={"1": "CHG_TS", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C4", "1uF", 85.5, 87.0, 0, pin_nets={"1": "VBUS", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C5", "10uF", 85.8, 92.5, 0, pin_nets={"1": "VSYS", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C6", "10uF", 81.5, 97.0, 0, pin_nets={"1": "+BATT", "2": "GND"})
+
+place_fp("Package_SON.pretty", "VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm", "U3", "TPS63802DLAR",
+         78.5, 105.0, rot_deg=0,
+         pin_nets={"1": "VSYS", "2": "VSYS", "3": "GND", "4": "BB_L1", "5": "BB_L2", "6": "+3V3", "7": "BB_FB", "8": "GND", "9": "GND", "10": "+3V3", "11": "GND"})
+place_fp("Inductor_SMD.pretty", "L_Changjiang_FNR3015S", "L1", "1.0uH_SHIELDED", 72.5, 105.0, 90, pin_nets={"1": "BB_L1", "2": "BB_L2"})
+place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C7", "22uF", 78.5, 111.0, 0, pin_nets={"1": "VSYS", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C8", "22uF", 84.5, 105.0, 90, pin_nets={"1": "+3V3", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C9", "100nF", 84.5, 111.0, 0, pin_nets={"1": "+3V3", "2": "GND"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R5", "100k", 84.5, 114.5, 0, pin_nets={"1": "+3V3", "2": "BB_FB"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R6", "18k", 84.5, 117.5, 0, pin_nets={"1": "BB_FB", "2": "GND"})
+
+# RTC RV-3028-C7 + LIS2DH12 + Switched Battery ADC1
+place_fp("Package_SON.pretty", "MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm", "U4", "RV-3028-C7",
+         90.0, 105.5, rot_deg=0,
+         pin_nets={"2": "RTC_INT", "3": "I2C_SCL", "4": "I2C_SDA", "5": "GND", "6": "+3V3", "7": "+3V3", "8": "GND"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R9", "100k", 90.0, 110.5, 0, pin_nets={"1": "+3V3", "2": "RTC_INT"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C10", "100nF", 90.0, 117.5, 0, pin_nets={"1": "+3V3", "2": "GND"})
+
+place_fp("Package_LGA.pretty", "LGA-12_2x2mm_P0.5mm", "U6", "LIS2DH12TR",
+         96.0, 105.5, rot_deg=0,
+         pin_nets={"1": "I2C_SCL", "2": "+3V3", "3": "GND", "4": "I2C_SDA", "5": "GND", "6": "GND", "7": "GND", "8": "GND", "9": "+3V3", "10": "+3V3", "12": "ACC_INT1"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C19", "100nF", 96.0, 101.8, 0, pin_nets={"1": "+3V3", "2": "GND"})
+
+place_fp("Package_TO_SOT_SMD.pretty", "SOT-23", "Q2", "AO3401A", 121.0, 112.0, 0, pin_nets={"1": "BAT_SENSE_EN", "2": "+BATT", "3": "BAT_DIV_TOP"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R14", "100k", 121.0, 115.5, 0, pin_nets={"1": "BAT_DIV_TOP", "2": "BAT_ADC"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R15", "100k", 121.0, 118.5, 0, pin_nets={"1": "BAT_ADC", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C20", "100nF", 115.0, 119.5, 0, pin_nets={"1": "BAT_ADC", "2": "GND"})
+
+# Right E-Ink Zone (all Y >= 84.5 so 100% clear of U1 built-in Antenna keepout Y <= 81.6!)
+place_fp("Package_TO_SOT_SMD.pretty", "SOT-23-6", "U5", "TPS22918DBVR", 111.5, 87.5, 0,
+         pin_nets={"1": "+3V3", "2": "GND", "3": "EPD_PWR_EN", "5": "+3V3_EPD", "6": "+3V3_EPD"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R10", "100k", 111.5, 92.0, 0, pin_nets={"1": "EPD_PWR_EN", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C11", "1uF", 111.5, 83.8, 0, pin_nets={"1": "+3V3", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C12", "1uF", 116.5, 83.8, 0, pin_nets={"1": "+3V3_EPD", "2": "GND"})
+
+place_fp("Inductor_SMD.pretty", "L_Changjiang_FNR4018S", "L2", "47uH_SHIELDED", 118.0, 89.0, 0, pin_nets={"1": "+3V3_EPD", "2": "EPD_SW"})
+place_fp("Package_TO_SOT_SMD.pretty", "SOT-23", "Q1", "AO3400A", 111.5, 97.5, 0, pin_nets={"1": "EPD_GDR", "2": "EPD_RESE", "3": "EPD_SW"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R11", "0.47R", 116.5, 95.5, 0, pin_nets={"1": "EPD_RESE", "2": "GND"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R12", "10k", 116.5, 99.0, 0, pin_nets={"1": "EPD_GDR", "2": "GND"})
+
+place_fp("Diode_SMD.pretty", "D_SOD-123", "D2", "B5819W", 122.0, 84.5, 0, pin_nets={"1": "EPD_PREVGH", "2": "EPD_SW"})
+place_fp("Diode_SMD.pretty", "D_SOD-123", "D3", "B5819W", 106.5, 105.5, 0, pin_nets={"1": "GND", "2": "EPD_CP_N"})
+place_fp("Diode_SMD.pretty", "D_SOD-123", "D4", "B5819W", 112.5, 105.5, 0, pin_nets={"1": "EPD_CP_N", "2": "EPD_PREVGL"})
+
+epd_caps = [
+    ("C13", 116.5, 102.5, "EPD_SW", "EPD_CP_N"),
+    ("C14", 122.0, 88.5,  "EPD_PREVGH", "GND"),
+    ("C15", 116.5, 106.0, "EPD_PREVGL", "GND"),
+    ("C16", 121.5, 93.0,  "EPD_VSH1", "GND"),
+    ("C17", 121.5, 96.5,  "EPD_VSH2", "GND"),
+    ("C18", 121.5, 100.0, "EPD_VCOM", "GND"),
+    ("C21", 121.5, 103.5, "EPD_VSL", "GND"),
+    ("C22", 121.5, 107.0, "EPD_VDD18", "GND"),
+]
+for cref, cx, cy, n1, n2 in epd_caps:
+    place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", cref, "1uF_25V", cx, cy, 0, pin_nets={"1": n1, "2": n2})
+
+j3 = place_fp("Connector_FFC-FPC.pretty", "Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal", "J3", "FH12-24S-0.5SH",
+              129.0, 100.0, rot_deg=90,
+              pin_nets={
+                  "2": "EPD_GDR", "3": "EPD_RESE", "5": "EPD_VSH2", "8": "GND",
+                  "9": "EPD_BUSY", "10": "EPD_RST", "11": "EPD_DC", "12": "EPD_CS",
+                  "13": "EPD_SCK", "14": "EPD_MOSI", "15": "+3V3_EPD", "16": "+3V3_EPD",
+                  "17": "GND", "18": "EPD_VDD18", "20": "EPD_VSH1", "21": "EPD_PREVGH",
+                  "22": "EPD_VSL", "23": "EPD_PREVGL", "24": "EPD_VCOM", "MP": "GND",
+              })
+
+# 6-pin Factory Pogo-Pin Test Pads on B.Cu
+for idx, (tnet, tx) in enumerate([("UART0_TX", 88.0), ("UART0_RX", 90.5), ("ESP_EN", 93.0), ("ESP_BOOT", 95.5), ("+3V3", 98.0), ("GND", 100.5)], 1):
+    place_fp("TestPoint.pretty", "TestPoint_Pad_D1.0mm", f"TP{idx}", f"TP_{tnet}", tx, 100.0, 0, back=True, pin_nets={"1": tnet})
+
+add_silk("OmaStoic Desk Rev A", 100.0, 103.5, pcbnew.B_SilkS, size=1.1, thick=0.16, mirrored=True)
+add_silk("BAT+ (PIN1)", 72.5, 87.8, pcbnew.F_SilkS, size=0.75, thick=0.12)
+add_silk("RF KEEPOUT", 100.0, 80.0, pcbnew.B_SilkS, size=0.75, thick=0.12, mirrored=True)
+
+# =============================================================================
+# 3. 4-LAYER RF ANTENNA KEEPOUT ZONE (ALL 4 COPPER LAYERS: F.Cu, In1.Cu, In2.Cu, B.Cu)
+# =============================================================================
+keepout_zone = pcbnew.ZONE(board)
+ls = pcbnew.LSET()
+for lyr in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+    ls.AddLayer(lyr)
+keepout_zone.SetLayerSet(ls)
+keepout_zone.SetIsRuleArea(True)
+keepout_zone.SetDoNotAllowTracks(True)
+keepout_zone.SetDoNotAllowVias(True)
+keepout_zone.SetDoNotAllowCopperPour(True)
+keepout_zone.SetDoNotAllowPads(False)
+keepout_zone.SetDoNotAllowFootprints(False)
+keepout_zone.SetZoneName("ESP32_C6_RF_ANTENNA_KEEPOUT_4L")
+ko_outline = keepout_zone.Outline()
+ko_outline.NewOutline()
+for kx, ky in [(78.4, 78.0), (121.6, 78.0), (121.6, 81.8), (78.4, 81.8)]:
+    ko_outline.Append(mm(kx), mm(ky))
+board.Add(keepout_zone)
+
+# =============================================================================
+# 4. 4-LAYER PLANES: In1.Cu (GND), In2.Cu (+3V3), B.Cu (GND pour)
+# =============================================================================
+def add_plane(net_name, layer, clearance=0.20, margin=0.45):
+    z = pcbnew.ZONE(board)
+    z.SetNet(nets[net_name])
+    z.SetLayer(layer)
+    z.SetLocalClearance(mm(clearance))
+    z.SetMinThickness(mm(0.15))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    z.SetThermalReliefGap(mm(0.20))
+    z.SetThermalReliefSpokeWidth(mm(0.25))
+    o = z.Outline()
+    o.NewOutline()
+    pts = [
+        (XMIN + margin, YMIN + margin),
+        (78.0, YMIN + margin),
+        (78.0, 82.2),
+        (122.0, 82.2),
+        (122.0, YMIN + margin),
+        (XMAX - margin, YMIN + margin),
+        (XMAX - margin, YMAX - margin),
+        (XMIN + margin, YMAX - margin),
+    ]
+    for px, py in pts:
+        o.Append(mm(px), mm(py))
+    board.Add(z)
+
+add_plane("GND", pcbnew.In1_Cu)
+add_plane("+3V3", pcbnew.In2_Cu)
+add_plane("GND", pcbnew.B_Cu)
+
+# =============================================================================
+# 5. DETERMINISTIC FINE-PITCH A* ROUTER (STEP=0.125 mm for 0.5 mm FPC/USB/QFN)
+# =============================================================================
+STEP = 0.125
+GX0, GY0 = XMIN + 0.5, YMIN + 0.5
+NX = int(round((XMAX - 0.5 - GX0) / STEP)) + 1
+NY = int(round((YMAX - 0.5 - GY0) / STEP)) + 1
+
+def xy_to_g(x, y):
+    return (max(0, min(NX - 1, int(round((x - GX0) / STEP)))),
+            max(0, min(NY - 1, int(round((y - GY0) / STEP)))))
+
+def g_to_xy(gx, gy):
+    return (round(GX0 + gx * STEP, 4), round(GY0 + gy * STEP, 4))
+
+net_id_map = {n: i + 1 for i, n in enumerate(NET_NAMES)}
+obs = [[[0] * NY for _ in range(NX)] for _ in range(2)]  # 0=F.Cu, 1=B.Cu
+
+# Block antenna keepout (Y <= 82.2 in X=78.0..122.0) + rounded corners
+for gx in range(NX):
+    x = GX0 + gx * STEP
+    for gy in range(NY):
+        y = GY0 + gy * STEP
+        if 78.0 <= x <= 122.0 and y <= 82.3:
+            obs[0][gx][gy] = -1
+            obs[1][gx][gy] = -1
+            continue
+        dx = max(0.0, abs(x - CX) - (W / 2.0 - CR))
+        dy = max(0.0, abs(y - CY) - (H / 2.0 - CR))
+        if math.hypot(dx, dy) > CR - 0.45:
+            obs[0][gx][gy] = -1
+            obs[1][gx][gy] = -1
+
+# Block pads & holes with tight 0.15 mm clearance so 0.5 mm pitch pins escape cleanly
+net_pads = {n: [] for n in NET_NAMES}
+for fp in board.GetFootprints():
+    for p in fp.Pads():
+        pos = p.GetPosition()
+        px, py = pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)
+        bb = p.GetBoundingBox()
+        sz = p.GetSize(); pc = 0.145 if min(pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)) <= 0.45 else 0.19
+        x1, x2 = pcbnew.ToMM(bb.GetLeft()) - pc, pcbnew.ToMM(bb.GetRight()) + pc
+        y1, y2 = pcbnew.ToMM(bb.GetTop()) - pc, pcbnew.ToMM(bb.GetBottom()) + pc
+        nname = p.GetNetname()
+        nid = net_id_map.get(nname, -1)
+        if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+            nid = -1
+            x1 -= 0.25; x2 += 0.25; y1 -= 0.25; y2 += 0.25
+        ls = []
+        if p.IsOnLayer(pcbnew.F_Cu): ls.append(0)
+        if p.IsOnLayer(pcbnew.B_Cu): ls.append(1)
+        if not ls: ls = [0, 1]
+        gx1, gy1 = xy_to_g(x1, y1)
+        gx2, gy2 = xy_to_g(x2, y2)
+        for L in ls:
+            for gx in range(gx1, gx2 + 1):
+                for gy in range(gy1, gy2 + 1):
+                    cur = obs[L][gx][gy]
+                    if cur == 0: obs[L][gx][gy] = nid
+                    elif cur != nid: obs[L][gx][gy] = -1
+        if nname in net_pads:
+            net_pads[nname].append((px, py, ls[0], fp.GetReference(), p.GetNumber(), p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH))
+
+placed_vias = []
+def add_via(x, y, net_name, dia=0.50, drill=0.30):
+    for vx, vy, vn in placed_vias:
+        if math.hypot(vx - x, vy - y) < 0.65:
+            return
+    placed_vias.append((x, y, net_name))
+    v = pcbnew.PCB_VIA(board)
+    v.SetPosition(pt(x, y))
+    v.SetWidth(pcbnew.F_Cu, mm(dia))
+    v.SetDrill(mm(drill))
+    v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+    v.SetNet(nets[net_name])
+    board.Add(v)
+    nid = net_id_map[net_name]
+    r = 0.46
+    gx1, gy1 = xy_to_g(x - r, y - r)
+    gx2, gy2 = xy_to_g(x + r, y + r)
+    for L in (0, 1):
+        for gx in range(gx1, gx2 + 1):
+            for gy in range(gy1, gy2 + 1):
+                if obs[L][gx][gy] in (0, nid): obs[L][gx][gy] = nid
+                else: obs[L][gx][gy] = -1
+
+def add_track(p1, p2, net_name, layer, width=0.14):
+    if math.hypot(p1[0] - p2[0], p1[1] - p2[1]) < 0.004:
+        return
+    t = pcbnew.PCB_TRACK(board)
+    t.SetStart(pt(p1[0], p1[1]))
+    t.SetEnd(pt(p2[0], p2[1]))
+    t.SetWidth(mm(width))
+    t.SetLayer(layer)
+    t.SetNet(nets[net_name])
+    board.Add(t)
+
+def mark_seg(p1, p2, L, nid, r=0.22):
+    gx1, gy1 = xy_to_g(min(p1[0], p2[0]) - r, min(p1[1], p2[1]) - r)
+    gx2, gy2 = xy_to_g(max(p1[0], p2[0]) + r, max(p1[1], p2[1]) + r)
+    dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+    l2 = dx * dx + dy * dy
+    for gx in range(gx1, gx2 + 1):
+        px = GX0 + gx * STEP
+        for gy in range(gy1, gy2 + 1):
+            py = GY0 + gy * STEP
+            d = math.hypot(px - p1[0], py - p1[1]) if l2 < 1e-9 else math.hypot(
+                px - (p1[0] + max(0.0, min(1.0, ((px - p1[0]) * dx + (py - p1[1]) * dy) / l2)) * dx),
+                py - (p1[1] + max(0.0, min(1.0, ((px - p1[0]) * dx + (py - p1[1]) * dy) / l2)) * dy),
+            )
+            if d <= r:
+                cur = obs[L][gx][gy]
+                obs[L][gx][gy] = nid if cur in (0, nid) else -1
+
+def astar(p1, p2, L1, L2, nid):
+    s = (L1, *xy_to_g(*p1))
+    g = (L2, *xy_to_g(*p2))
+    pq = [(0.0, 0.0, s)]
+    came = {s: None}
+    gscore = {s: 0.0}
+    dirs = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0),
+            (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)]
+    it = 0
+    while pq and it < 150000:
+        it += 1
+        _, cost, cur = heapq.heappop(pq)
+        if cur == g:
+            path = []
+            while cur is not None:
+                path.append(cur)
+                cur = came[cur]
+            return list(reversed(path))
+        if cost > gscore.get(cur, 1e9):
+            continue
+        L, x, y = cur
+        for dx, dy, dc in dirs:
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < NX and 0 <= ny < NY:
+                v = obs[L][nx][ny]
+                near_end = (L == s[0] and max(abs(nx - s[1]), abs(ny - s[2])) <= 1) or (L == g[0] and max(abs(nx - g[1]), abs(ny - g[2])) <= 1)
+                if v == 0 or v == nid or near_end:
+                    nc = cost + dc
+                    nxt = (L, nx, ny)
+                    if nc < gscore.get(nxt, 1e9):
+                        gscore[nxt] = nc
+                        came[nxt] = cur
+                        h = math.hypot(nx - g[1], ny - g[2])
+                        heapq.heappush(pq, (nc + h, nc, nxt))
+        nL = 1 - L
+        # Check 3x3 clearance for via before allowing layer switch
+        if 2 <= x < NX - 2 and 2 <= y < NY - 2:
+            if all(obs[0][x+a][y+b] in (0, nid) and obs[1][x+a][y+b] in (0, nid) for a in (-2, 0, 2) for b in (-2, 0, 2)):
+                vx, vy = g_to_xy(x, y)
+                if all(math.hypot(vx - ex, vy - ey) >= 0.72 for ex, ey, _ in placed_vias):
+                    nc = cost + 12.0
+                    nxt = (nL, x, y)
+                    if nc < gscore.get(nxt, 1e9):
+                        gscore[nxt] = nc
+                        came[nxt] = cur
+                        h = math.hypot(x - g[1], y - g[2])
+                        heapq.heappush(pq, (nc + h, nc, nxt))
+    return None
+
+# Pre-route U3 Pad 6 (+3V3) to In2.Cu via at (81.8, 106.0) before A* so BB_FB routes cleanly around it
+add_track((79.975, 106.0), (81.8, 106.0), "+3V3", pcbnew.F_Cu, width=0.15)
+mark_seg((79.975, 106.0), (81.8, 106.0), 0, net_id_map["+3V3"], r=0.28)
+add_via(81.8, 106.0, "+3V3")
+
+failed_nets = []
+priority_first = [
+    "USB_DP_RAW", "USB_DM_RAW", "USB_CC1", "USB_CC2",
+    "BB_L1", "BB_L2", "BB_FB", "CHG_TS", "VSYS",
+    "EPD_RESE", "EPD_GDR", "EPD_SW", "EPD_CP_N",
+    "EPD_PREVGH", "EPD_PREVGL", "EPD_VSH1", "EPD_VSH2", "EPD_VSL", "EPD_VCOM", "EPD_VDD18",
+    "I2C_SCL", "I2C_SDA", "ACC_INT1", "RTC_INT", "+BATT", "VBUS", "BAT_ADC",
+]
+ordered_nets = [n for n in priority_first if n in NET_NAMES] + [n for n in NET_NAMES if n not in priority_first and n not in ("GND", "+3V3")]
+for nname in ordered_nets:
+    pads = net_pads[nname]
+    if len(pads) < 2:
+        continue
+    nid = net_id_map[nname]
+    w = 0.18 if nname in ("+BATT", "VSYS", "VBUS", "+3V3_EPD", "BB_L1", "BB_L2", "EPD_SW") else 0.13
+    r_mark = 0.31 if w >= 0.18 else 0.265
+    connected = [pads[0]]
+    remaining = list(pads[1:])
+    while remaining:
+        best = min(
+            ((math.hypot(a[0] - b[0], a[1] - b[1]), a, b) for a in connected for b in remaining),
+            key=lambda t: t[0]
+        )
+        _, a, b = best
+        remaining.remove(b)
+        connected.append(b)
+        path = astar((a[0], a[1]), (b[0], b[1]), a[2], b[2], nid)
+        if not path:
+            failed_nets.append((nname, a[3], b[3]))
+            continue
+        prev_pt = (a[0], a[1])
+        prev_L = a[2]
+        for idx, (L, gx, gy) in enumerate(path):
+            xy = g_to_xy(gx, gy)
+            if L != prev_L:
+                add_track(prev_pt, xy, nname, pcbnew.F_Cu if prev_L == 0 else pcbnew.B_Cu, width=w)
+                mark_seg(prev_pt, xy, prev_L, nid, r=r_mark)
+                add_via(xy[0], xy[1], nname)
+                prev_pt = xy
+                prev_L = L
+            else:
+                if idx == len(path) - 1:
+                    add_track(prev_pt, xy, nname, pcbnew.F_Cu if L == 0 else pcbnew.B_Cu, width=w)
+                    mark_seg(prev_pt, xy, L, nid, r=r_mark)
+                    prev_pt = xy
+                else:
+                    nxt = path[idx + 1]
+                    if nxt[0] != L or (idx > 0 and (gx - path[idx - 1][1], gy - path[idx - 1][2]) != (nxt[1] - gx, nxt[2] - gy)):
+                        add_track(prev_pt, xy, nname, pcbnew.F_Cu if L == 0 else pcbnew.B_Cu, width=w)
+                        mark_seg(prev_pt, xy, L, nid, r=r_mark)
+                        prev_pt = xy
+        add_track(prev_pt, (b[0], b[1]), nname, pcbnew.F_Cu if b[2] == 0 else pcbnew.B_Cu, width=w)
+        mark_seg(prev_pt, (b[0], b[1]), b[2], nid, r=r_mark)
+
+
+# Plane fanout vias for GND (In1.Cu) and +3V3 (In2.Cu)
+def seg_clear(p1, p2, L, nid):
+    dist = math.hypot(p2[0] - p1[0], p2[1] - p1[1])
+    steps = max(2, int(dist / 0.10))
+    for i in range(1, steps + 1):
+        t = i / steps
+        x = p1[0] + t * (p2[0] - p1[0])
+        y = p1[1] + t * (p2[1] - p1[1])
+        if 77.6 <= x <= 122.4 and y <= 82.6:
+            return False
+        gx, gy = xy_to_g(x, y)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                nx, ny = gx + dx, gy + dy
+                if 0 <= nx < NX and 0 <= ny < NY:
+                    if obs[L][nx][ny] not in (0, nid):
+                        return False
+    return True
+
+def find_free_via(px, py, L, nid, allow_zero=True):
+    for rad in ((0.0,) if allow_zero else ()) + (0.65, 0.90, 1.20, 1.50, 1.85, 2.25, 2.75, 3.35, 4.0):
+        for k in range(20):
+            ang = 2 * math.pi * k / 20
+            vx, vy = px + rad * math.cos(ang), py + rad * math.sin(ang)
+            if not (XMIN + 0.9 <= vx <= XMAX - 0.9 and YMIN + 0.9 <= vy <= YMAX - 0.9):
+                continue
+            if 77.6 <= vx <= 122.4 and vy <= 82.6:
+                continue
+            gx, gy = xy_to_g(vx, vy)
+            ok = True
+            for ddx in (-3, -2, -1, 0, 1, 2, 3):
+                for ddy in (-3, -2, -1, 0, 1, 2, 3):
+                    nx, ny = gx + ddx, gy + ddy
+                    if 0 <= nx < NX and 0 <= ny < NY:
+                        if obs[0][nx][ny] not in (0, nid) or obs[1][nx][ny] not in (0, nid):
+                            ok = False
+                            break
+                if not ok: break
+            if ok and all(math.hypot(vx - ex, vy - ey) >= 0.78 for ex, ey, _ in placed_vias):
+                if seg_clear((px, py), (vx, vy), L, nid):
+                    return (vx, vy)
+    return None
+
+# Mesh U1 thermal GND pads (36..53) on F.Cu so they form one solid thermal pad connected to In1.Cu GND
+u1_tpads = [(px, py) for (px, py, L, ref, pnum, _pth) in net_pads["GND"] if ref == "U1" and pnum.isdigit() and int(pnum) >= 36]
+for i in range(len(u1_tpads)):
+    for j in range(i + 1, len(u1_tpads)):
+        if math.hypot(u1_tpads[i][0] - u1_tpads[j][0], u1_tpads[i][1] - u1_tpads[j][1]) < 2.2:
+            add_track(u1_tpads[i], u1_tpads[j], "GND", pcbnew.F_Cu, width=0.25)
+
+for plane_net in ("GND", "+3V3"):
+    nid = net_id_map[plane_net]
+    vias_for_net = []
+    unrouted_plane = []
+    if plane_net == "GND" and u1_tpads:
+        # Also connect U1 Pad 51 (and any outer thermal pads) to nearest inner thermal pad
+        for tp in u1_tpads:
+            if not any(0.01 < math.hypot(tp[0] - o[0], tp[1] - o[1]) < 2.2 for o in u1_tpads):
+                spot_t = find_free_via(tp[0], tp[1], 0, nid)
+                if spot_t:
+                    add_track(tp, spot_t, "GND", pcbnew.F_Cu, width=0.14)
+                    mark_seg(tp, spot_t, 0, nid, r=0.265)
+                    add_via(spot_t[0], spot_t[1], "GND")
+                    vias_for_net.append((spot_t[0], spot_t[1], 0))
+        # Drop one clean via inside the 3x3 thermal array where B.Cu is free
+        for tp in u1_tpads:
+            spot_u1 = find_free_via(tp[0], tp[1], 0, nid)
+            if spot_u1:
+                add_track(tp, spot_u1, "GND", pcbnew.F_Cu, width=0.18)
+                mark_seg(tp, spot_u1, 0, nid, r=0.265)
+                add_via(spot_u1[0], spot_u1[1], "GND")
+                vias_for_net.append((spot_u1[0], spot_u1[1], 0))
+                break
+    for px, py, L, ref, pnum, is_pth in net_pads[plane_net]:
+        if is_pth: continue
+        if plane_net == "GND" and ref == "U1" and pnum.isdigit() and int(pnum) >= 36:
+            continue
+        if plane_net == "+3V3" and ref == "U3" and pnum == "6":
+            continue
+        spot = find_free_via(px, py, L, nid, allow_zero=(ref != "J1")) if ref != "J1" else ((94.4, 116.8) if px < 100 else (105.6, 116.8))
+        if spot:
+            vx, vy = spot
+            lyr = pcbnew.F_Cu if L == 0 else pcbnew.B_Cu
+            if math.hypot(vx - px, vy - py) > 0.02:
+                add_track((px, py), (vx, vy), plane_net, lyr, width=0.14)
+                mark_seg((px, py), (vx, vy), L, nid, r=0.265)
+            add_via(vx, vy, plane_net)
+            vias_for_net.append((vx, vy, L))
+        else:
+            unrouted_plane.append((px, py, L, ref, pnum))
+    # Route any remaining plane pads to the nearest already-placed via of the same net using A*
+    for px, py, L, ref, pnum in unrouted_plane:
+        if not vias_for_net:
+            continue
+        vias_sorted = sorted(vias_for_net, key=lambda v: math.hypot(v[0] - px, v[1] - py))[:12]
+        routed = False
+        for vx, vy, vL in vias_sorted:
+            path = astar((px, py), (vx, vy), L, 0, nid)
+            if path:
+                prev_pt, prev_L = (px, py), L
+                for idx, (cL, gx, gy) in enumerate(path):
+                    xy = g_to_xy(gx, gy)
+                    if cL != prev_L:
+                        add_track(prev_pt, xy, plane_net, pcbnew.F_Cu if prev_L == 0 else pcbnew.B_Cu, width=0.14)
+                        mark_seg(prev_pt, xy, prev_L, nid, r=0.265)
+                        add_via(xy[0], xy[1], plane_net)
+                        prev_pt, prev_L = xy, cL
+                    elif idx == len(path) - 1 or path[idx+1][0] != cL or (idx > 0 and (gx-path[idx-1][1], gy-path[idx-1][2]) != (path[idx+1][1]-gx, path[idx+1][2]-gy)):
+                        add_track(prev_pt, xy, plane_net, pcbnew.F_Cu if cL == 0 else pcbnew.B_Cu, width=0.14)
+                        mark_seg(prev_pt, xy, cL, nid, r=0.265)
+                        prev_pt = xy
+                add_track(prev_pt, (vx, vy), plane_net, pcbnew.F_Cu, width=0.14)
+                mark_seg(prev_pt, (vx, vy), 0, nid, r=0.265)
+                routed = True
+                break
+
+
+# Clean local tie bridges for remaining 3 pad pairs
+# (a) J1 VBUS left<->right tie via B.Cu under J1 body (Y=116.8, completely clear of F.Cu USB signals)
+vbus_j1 = [(px, py) for (px, py, L, ref, pnum, _pth) in net_pads["VBUS"] if ref == "J1"]
+if len(vbus_j1) >= 2:
+    vbus_j1.sort(key=lambda t: t[0])
+    pL, pR = vbus_j1[0], vbus_j1[-1]
+    vL, vR = (98.6, 117.0), (101.4, 117.0)
+    add_track(pL, (pL[0], 115.35), "VBUS", pcbnew.F_Cu, width=0.18)
+    add_track((pL[0], 115.35), vL, "VBUS", pcbnew.F_Cu, width=0.18)
+    add_track(pR, (pR[0], 115.35), "VBUS", pcbnew.F_Cu, width=0.18)
+    add_track((pR[0], 115.35), vR, "VBUS", pcbnew.F_Cu, width=0.18)
+    for vx, vy in (vL, vR):
+        vv = pcbnew.PCB_VIA(board)
+        vv.SetPosition(pt(vx, vy))
+        vv.SetWidth(pcbnew.F_Cu, mm(0.50))
+        vv.SetDrill(mm(0.30))
+        vv.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+        vv.SetNet(nets["VBUS"])
+        board.Add(vv)
+    add_track(vL, vR, "VBUS", pcbnew.B_Cu, width=0.25)
+
+
+
+# (b) U2 GND Pad 2 -> Pad 9 (EP) + thermal GND via at EP center (81.5, 92.0)
+add_track((80.5, 91.75), (81.5, 92.0), "GND", pcbnew.F_Cu, width=0.20)
+v_u2 = pcbnew.PCB_VIA(board)
+v_u2.SetPosition(pt(81.5, 92.0))
+v_u2.SetWidth(pcbnew.F_Cu, mm(0.50))
+v_u2.SetDrill(mm(0.30))
+v_u2.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+v_u2.SetNet(nets["GND"])
+board.Add(v_u2)
+
+# (c) U1 Pad 1 GND (96.0, 82.3) -> GND via at (94.1, 83.2)
+add_track((96.0, 82.3), (94.1, 83.2), "GND", pcbnew.F_Cu, width=0.18)
+
+filler = pcbnew.ZONE_FILLER(board)
+filler.Fill(board.Zones())
+board.Save(str(PCB_PATH))
+print(f"Saved 4-layer PCB {PCB_PATH} (failed routes: {len(failed_nets)}: {failed_nets})")

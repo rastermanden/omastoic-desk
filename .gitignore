@@ -1,0 +1,12 @@
+*.bak
+*.lck
+*~
+__pycache__/
+*.pyc
+.DS_Store
+hardware/kicad/*-backups/
+hardware/kicad/*.kicad_prl
+hardware/kicad/fp-info-cache
+firmware/.pio/
+node_modules/
+.wrangler/

@@ -1,0 +1,18 @@
+{
+  "name": "OmaStoic Desk Firmware",
+  "version": "0.1.0-revA",
+  "release_channel": "pre-prototype",
+  "hosted_domain": "https://omastoic.com/firmware/manifest.json",
+  "notes": "Initial Rev A release scaffold — 4-level grayscale museum-label renderer, daily RTC wake, Web Serial preferences, optional HTTPS OTA.",
+  "builds": [
+    {
+      "hardware_revision": "rev-a",
+      "parts": [
+        {
+          "path": "/firmware/omastoic-desk-0.1.0-revA.bin",
+          "offset": 65536
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+python3 scripts/verify_hardware.py
+python3 scripts/verify_claims.py
+echo "ALL VERIFICATION GATES PASSED."

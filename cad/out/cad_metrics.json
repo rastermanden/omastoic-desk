@@ -1,0 +1,100 @@
+{
+  "outer_envelope_mm": [
+    124.0,
+    82.0,
+    32.0
+  ],
+  "tilt_deg": 14.0,
+  "pcb_standoff_spacing_mm": [
+    57.0,
+    35.0
+  ],
+  "estimated_mass_g": {
+    "american_walnut": 66.0,
+    "solid_brass_plate_and_button": 105.7,
+    "stainless_steel_ballast": 201.6,
+    "display_pcb_battery_felt": 85.0,
+    "total_founders_brass_g": 458.3,
+    "total_standard_alu_g": 386.2
+  },
+  "parts": [
+    {
+      "name": "walnut_monolith_body",
+      "step": "cad/out/walnut_monolith_body.step",
+      "stl": "cad/out/walnut_monolith_body.stl",
+      "bbox_mm": [
+        124.0,
+        31.58,
+        82.0
+      ],
+      "volume_cm3": 103.13,
+      "facets": 5980,
+      "solid_manifold": true
+    },
+    {
+      "name": "rear_brass_plate",
+      "step": "cad/out/rear_brass_plate.step",
+      "stl": "cad/out/rear_brass_plate.stl",
+      "bbox_mm": [
+        101.6,
+        2.0,
+        61.6
+      ],
+      "volume_cm3": 12.38,
+      "facets": 748,
+      "solid_manifold": true
+    },
+    {
+      "name": "steel_ballast_plate",
+      "step": "cad/out/steel_ballast_plate.step",
+      "stl": "cad/out/steel_ballast_plate.stl",
+      "bbox_mm": [
+        107.6,
+        19.2,
+        12.2
+      ],
+      "volume_cm3": 25.2,
+      "facets": 12,
+      "solid_manifold": true
+    },
+    {
+      "name": "wool_felt_pad",
+      "step": "cad/out/wool_felt_pad.step",
+      "stl": "cad/out/wool_felt_pad.stl",
+      "bbox_mm": [
+        117.6,
+        25.6,
+        2.0
+      ],
+      "volume_cm3": 6.02,
+      "facets": 252,
+      "solid_manifold": true
+    },
+    {
+      "name": "brass_tactile_button",
+      "step": "cad/out/brass_tactile_button.step",
+      "stl": "cad/out/brass_tactile_button.stl",
+      "bbox_mm": [
+        5.59,
+        4.2,
+        5.6
+      ],
+      "volume_cm3": 0.06,
+      "facets": 692,
+      "solid_manifold": true
+    },
+    {
+      "name": "omastoic_desk_assembly",
+      "step": "cad/out/omastoic_desk_assembly.step",
+      "stl": "cad/out/omastoic_desk_assembly.stl",
+      "bbox_mm": [
+        124.0,
+        31.58,
+        83.2
+      ],
+      "volume_cm3": 146.8,
+      "facets": 7684,
+      "solid_manifold": true
+    }
+  ]
+}

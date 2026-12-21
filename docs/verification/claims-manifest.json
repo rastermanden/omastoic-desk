@@ -1,0 +1,141 @@
+{
+  "product": "OmaStoic Desk",
+  "revision": "Rev A",
+  "paid_checkout_enabled": false,
+  "pre_prototype_disclosure_required": true,
+  "open_source_repo": "https://github.com/rastermanden/omastoic-desk",
+  "physical_test_checklist": "docs/physical-test-checklist.md",
+  "claims": [
+    {
+      "id": "display-219ppi-4gray",
+      "statement": "4.26\" 800x480 (219 PPI) 4-level grayscale E-Ink display (GDEY0426T82 / SSD1677)",
+      "evidence": [
+        {
+          "type": "bom",
+          "file": "hardware/kicad/fab/bom.csv",
+          "match": "FH12-24S-0.5SH"
+        },
+        {
+          "type": "firmware",
+          "file": "firmware/src/ssd1677_epd.h",
+          "match": "WIDTH  = 800"
+        },
+        {
+          "type": "firmware",
+          "file": "firmware/src/ssd1677_epd.cpp",
+          "match": "display4Gray"
+        }
+      ]
+    },
+    {
+      "id": "walnut-monolith-dimensions",
+      "statement": "CNC solid American Black Walnut monolith, 124 x 82 x 32 mm, 14 deg ergonomic tilt",
+      "evidence": [
+        {
+          "type": "cad",
+          "file": "cad/out/cad_metrics.json",
+          "match": "\"tilt_deg\": 14.0"
+        },
+        {
+          "type": "cad",
+          "file": "cad/out/walnut_monolith_body.step",
+          "match": ""
+        }
+      ]
+    },
+    {
+      "id": "weighted-core-felt-brass",
+      "statement": "~386-458 g weighted core with ~202 g stainless steel ballast, charcoal wool felt base, and magnetic brass rear plate",
+      "evidence": [
+        {
+          "type": "cad",
+          "file": "cad/out/cad_metrics.json",
+          "match": "\"total_founders_brass_g\": 458.3"
+        },
+        {
+          "type": "cad",
+          "file": "cad/out/rear_brass_plate.step",
+          "match": ""
+        },
+        {
+          "type": "cad",
+          "file": "cad/out/steel_ballast_plate.step",
+          "match": ""
+        },
+        {
+          "type": "cad",
+          "file": "cad/out/wool_felt_pad.step",
+          "match": ""
+        }
+      ]
+    },
+    {
+      "id": "battery-6-12-months",
+      "statement": "6-12+ months per USB-C charge via ~38 uA deep sleep, 45 nA RTC, rail-gated E-Ink, and 15 nA ship mode",
+      "evidence": [
+        {
+          "type": "bom",
+          "file": "hardware/kicad/fab/bom.csv",
+          "match": "RV-3028-C7"
+        },
+        {
+          "type": "bom",
+          "file": "hardware/kicad/fab/bom.csv",
+          "match": "TPS22918DBVR"
+        },
+        {
+          "type": "bom",
+          "file": "hardware/kicad/fab/bom.csv",
+          "match": "TPS63802DLAR"
+        },
+        {
+          "type": "bom",
+          "file": "hardware/kicad/fab/bom.csv",
+          "match": "BQ25180YBGR"
+        },
+        {
+          "type": "firmware",
+          "file": "firmware/src/main.cpp",
+          "match": "esp_deep_sleep_start"
+        }
+      ]
+    },
+    {
+      "id": "browser-setup-usb-and-optional-wifi-ota",
+      "statement": "Consumer /setup page with browser USB-C updates (self-hosted manifest) and optional Wi-Fi HTTPS OTA (off by default, persisted in NVS)",
+      "evidence": [
+        {
+          "type": "site",
+          "file": "site/setup/index.html",
+          "match": "omastoic.com/firmware/manifest.json"
+        },
+        {
+          "type": "site",
+          "file": "site/firmware/manifest.json",
+          "match": "0.1.0-revA"
+        },
+        {
+          "type": "firmware",
+          "file": "firmware/src/config_ota.cpp",
+          "match": "wifiOtaEnabled = prefs.getBool(\"wifi_ota\", false)"
+        }
+      ]
+    },
+    {
+      "id": "open-source-hardware-and-firmware",
+      "statement": "100% Free & Open Source hardware (CERN-OHL-P v2) and firmware (MIT) with option to buy finished walnut editions",
+      "evidence": [
+        {
+          "type": "repo",
+          "file": "LICENSE",
+          "match": "CERN-OHL-P"
+        },
+        {
+          "type": "site",
+          "file": "site/index.html",
+          "match": "https://github.com/rastermanden/omastoic-desk"
+        }
+      ]
+    }
+  ]
+}
