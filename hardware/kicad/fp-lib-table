@@ -1,3 +1,4 @@
 (fp_lib_table
   (version 7)
+  (lib (name "OmaStoic")(type "KiCad")(uri "${KIPRJMOD}/OmaStoic.pretty")(options "")(descr "OmaStoic Desk Rev A custom footprints"))
 )

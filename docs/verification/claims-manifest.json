@@ -13,7 +13,7 @@
         {
           "type": "bom",
           "file": "hardware/kicad/fab/bom.csv",
-          "match": "FH12-24S-0.5SH"
+          "match": "05A20L24P"
         },
         {
           "type": "firmware",

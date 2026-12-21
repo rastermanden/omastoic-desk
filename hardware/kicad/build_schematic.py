@@ -285,7 +285,7 @@ place("OmaStoic:R", "R10", "100k", "Resistor_SMD:R_0603_1608Metric", "C25803", 2
 place("OmaStoic:C", "C11", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 225.0, 114.0, {"1": "+3V3", "2": "GND"})
 place("OmaStoic:C", "C12", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 225.0, 126.0, {"1": "+3V3_EPD", "2": "GND"})
 
-place("OmaStoic:FPC24_EPD", "J3", "FH12-24S-0.5SH(55)", "Connector_FFC-FPC:Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal", "C202112", 270.0, 90.0, {
+place("OmaStoic:FPC24_EPD", "J3", "05A20L24P", "OmaStoic:HanElectricity_05A20L24P_1x24-1MP_P0.50mm_Horizontal", "C5362158", 270.0, 90.0, {
     "2": "EPD_GDR", "3": "EPD_RESE", "5": "EPD_VSH2", "8": "GND",
     "9": "EPD_BUSY", "10": "EPD_RST", "11": "EPD_DC", "12": "EPD_CS",
     "13": "EPD_SCK", "14": "EPD_MOSI", "15": "+3V3_EPD", "16": "+3V3_EPD",
@@ -299,14 +299,14 @@ place("OmaStoic:R", "R12", "10k", "Resistor_SMD:R_0603_1608Metric", "C25804", 31
 place("OmaStoic:D_Schottky", "D2", "B5819W", "Diode_SMD:D_SOD-123", "C8598", 350.0, 45.0, {"1": "EPD_PREVGH", "2": "EPD_SW"})
 place("OmaStoic:D_Schottky", "D3", "B5819W", "Diode_SMD:D_SOD-123", "C8598", 350.0, 58.0, {"1": "GND", "2": "EPD_CP_N"})
 place("OmaStoic:D_Schottky", "D4", "B5819W", "Diode_SMD:D_SOD-123", "C8598", 350.0, 71.0, {"1": "EPD_CP_N", "2": "EPD_PREVGL"})
-place("OmaStoic:C", "C13", "1uF_25V", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 84.0, {"1": "EPD_SW", "2": "EPD_CP_N"})
-place("OmaStoic:C", "C14", "1uF_25V", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 96.0, {"1": "EPD_PREVGH", "2": "GND"})
-place("OmaStoic:C", "C15", "1uF_25V", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 108.0, {"1": "EPD_PREVGL", "2": "GND"})
-place("OmaStoic:C", "C16", "1uF_25V", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 120.0, {"1": "EPD_VSH1", "2": "GND"})
-place("OmaStoic:C", "C17", "1uF_25V", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 132.0, {"1": "EPD_VSH2", "2": "GND"})
-place("OmaStoic:C", "C18", "1uF_25V", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 144.0, {"1": "EPD_VCOM", "2": "GND"})
-place("OmaStoic:C", "C21", "1uF_25V", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 156.0, {"1": "EPD_VSL", "2": "GND"})
-place("OmaStoic:C", "C22", "1uF_25V", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 168.0, {"1": "EPD_VDD18", "2": "GND"})
+place("OmaStoic:C", "C13", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 84.0, {"1": "EPD_SW", "2": "EPD_CP_N"})
+place("OmaStoic:C", "C14", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 96.0, {"1": "EPD_PREVGH", "2": "GND"})
+place("OmaStoic:C", "C15", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 108.0, {"1": "EPD_PREVGL", "2": "GND"})
+place("OmaStoic:C", "C16", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 120.0, {"1": "EPD_VSH1", "2": "GND"})
+place("OmaStoic:C", "C17", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 132.0, {"1": "EPD_VSH2", "2": "GND"})
+place("OmaStoic:C", "C18", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 144.0, {"1": "EPD_VCOM", "2": "GND"})
+place("OmaStoic:C", "C21", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 156.0, {"1": "EPD_VSL", "2": "GND"})
+place("OmaStoic:C", "C22", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 350.0, 168.0, {"1": "EPD_VDD18", "2": "GND"})
 
 for idx, (net, ty) in enumerate([("UART0_TX", 145), ("UART0_RX", 155), ("ESP_EN", 165), ("ESP_BOOT", 175), ("+3V3", 185), ("GND", 195)], 1):
     place("OmaStoic:TP", f"TP{idx}", f"TP_{net}", "TestPoint:TestPoint_Pad_D1.0mm", "", 315.0, float(ty), {"1": net})
@@ -362,11 +362,12 @@ pro_data = {
     "net_settings": {"classes": [{"clearance": 0.127, "name": "Default", "track_width": 0.18, "via_diameter": 0.50, "via_drill": 0.25}]},
     "schematic": {"legacy_lib_dir": "", "legacy_lib_list": []}
 }
-(ROOT / "omastoic_desk.kicad_pro").write_text(json.dumps(pro_data, indent=2) + "\n", encoding="utf-8")
+if not (ROOT / "omastoic_desk.kicad_pro").exists():
+    (ROOT / "omastoic_desk.kicad_pro").write_text(json.dumps(pro_data, indent=2) + "\n", encoding="utf-8")
 sym_lib_content = "(kicad_symbol_lib\n  (version 20241209)\n  (generator \"kicad_symbol_editor\")\n" + "\n".join(
     d.replace('(symbol "OmaStoic:', '(symbol "', 1) for d in lib_defs
 ) + "\n)\n"
 (ROOT / "OmaStoic.kicad_sym").write_text(sym_lib_content, encoding="utf-8")
 (ROOT / "sym-lib-table").write_text('(sym_lib_table\n  (version 7)\n  (lib (name "OmaStoic")(type "KiCad")(uri "${KIPRJMOD}/OmaStoic.kicad_sym")(options "")(descr "OmaStoic Desk Rev A symbols"))\n)\n', encoding="utf-8")
-(ROOT / "fp-lib-table").write_text("(fp_lib_table\n  (version 7)\n)\n", encoding="utf-8")
+(ROOT / "fp-lib-table").write_text('(fp_lib_table\n  (version 7)\n  (lib (name "OmaStoic")(type "KiCad")(uri "${KIPRJMOD}/OmaStoic.pretty")(options "")(descr "OmaStoic Desk Rev A custom footprints"))\n)\n', encoding="utf-8")
 print("Generated omastoic_desk.kicad_sch and omastoic_desk.kicad_pro")

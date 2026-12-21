@@ -171,7 +171,8 @@ add_edge_arc(XMIN + CR, YMAX - CR, CR, 90, 180)
 add_edge_arc(XMIN + CR, YMIN + CR, CR, 180, 270)
 
 def place_fp(lib_name, fp_name, ref, val, x, y, rot_deg=0, back=False, pin_nets=None, hide_ref=True):
-    fp = pcbnew.FootprintLoad(f"{SYS_FP}/{lib_name}", fp_name)
+    lib_path = str(ROOT / lib_name) if (ROOT / lib_name).is_dir() else f"{SYS_FP}/{lib_name}"
+    fp = pcbnew.FootprintLoad(lib_path, fp_name)
     if fp is None:
         raise RuntimeError(f"Failed to load {lib_name}:{fp_name}")
     board.Add(fp)
@@ -317,10 +318,10 @@ epd_caps = [
     ("C22", 121.5, 107.0, "EPD_VDD18", "GND"),
 ]
 for cref, cx, cy, n1, n2 in epd_caps:
-    place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", cref, "1uF_25V", cx, cy, 0, pin_nets={"1": n1, "2": n2})
+    place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", cref, "1uF", cx, cy, 0, pin_nets={"1": n1, "2": n2})
 
-j3 = place_fp("Connector_FFC-FPC.pretty", "Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal", "J3", "FH12-24S-0.5SH(55)",
-              129.0, 100.0, rot_deg=90,
+j3 = place_fp("OmaStoic.pretty", "HanElectricity_05A20L24P_1x24-1MP_P0.50mm_Horizontal", "J3", "05A20L24P",
+              128.0, 100.0, rot_deg=90,
               pin_nets={
                   "2": "EPD_GDR", "3": "EPD_RESE", "5": "EPD_VSH2", "8": "GND",
                   "9": "EPD_BUSY", "10": "EPD_RST", "11": "EPD_DC", "12": "EPD_CS",

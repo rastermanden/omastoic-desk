@@ -42,6 +42,7 @@ if errors:
     sys.exit(1)
 
 bom_refs = set()
+bom_lcsc = set()
 bom_rows = 0
 with BOM_PATH.open(newline="", encoding="utf-8") as f:
     for row in csv.DictReader(f):
@@ -54,6 +55,10 @@ with BOM_PATH.open(newline="", encoding="utf-8") as f:
             errors.append(f"BOM row missing Designator: {row}")
         if not re.match(r"^C\d+$", lcsc):
             errors.append(f"invalid LCSC part number '{lcsc}' for {refs}")
+        elif lcsc in bom_lcsc:
+            errors.append(f"duplicate LCSC part number in BOM: {lcsc} ({refs})")
+        else:
+            bom_lcsc.add(lcsc)
         for r in refs:
             if r in bom_refs:
                 errors.append(f"duplicate BOM designator: {r}")
