@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate KiCad 9 schematic (omastoic_desk.kicad_sch) and project file (omastoic_desk.kicad_pro)
-for OmaStoic Desk Rev A (4-layer ESP32-C6-MINI-1-N8 + BQ25180 + TPS63802 + RV-3028-C7 + TPS22918 + GDEY0426T82 EPD + LIS2DH12).
+for OmaStoic Desk Rev A (4-layer ESP32-C6-MINI-1-N4 + BQ25185 + TPS63802 + RV-8263-C7 + TPS22918 + GDEY0426T82 EPD + LIS2DH12).
 Passes kicad-cli sch erc --exit-code-violations with 0 errors.
 """
 import json
@@ -113,21 +113,21 @@ reg("OmaStoic:USBLC6", *make_custom_sym("OmaStoic:USBLC6", "D", [
     ("4", "IO2_O", "passive", "R"), ("5", "VBUS", "passive", "R"), ("6", "IO1_O", "passive", "R"),
 ], w=15.24, h=12.7))
 
-reg("OmaStoic:BQ25180", *make_custom_sym("OmaStoic:BQ25180", "U", [
-    ("1", "IN", "passive", "L"), ("2", "GND", "passive", "L"), ("3", "TS", "passive", "L"), ("4", "SDA", "passive", "L"),
-    ("5", "SCL", "passive", "R"), ("6", "SYS", "passive", "R"), ("7", "BAT", "passive", "R"), ("8", "INT", "passive", "R"),
-], w=17.78, h=15.24))
+reg("OmaStoic:BQ25185", *make_custom_sym("OmaStoic:BQ25185", "U", [
+    ("10", "IN", "passive", "L"), ("6", "TS/MR", "passive", "L"), ("7", "ILIM/VSET", "passive", "L"), ("8", "ISET", "passive", "L"), ("4", "/CE", "passive", "L"),
+    ("1", "SYS", "passive", "R"), ("2", "BAT", "passive", "R"), ("3", "STAT2", "passive", "R"), ("9", "STAT1", "passive", "R"), ("5", "GND", "passive", "R"),
+], w=20.32, h=17.78))
 
 reg("OmaStoic:JST_PH_2P", *make_custom_sym("OmaStoic:JST_PH_2P", "J", [("1", "BAT+", "passive", "L"), ("2", "GND", "passive", "L")], w=10.16, h=10.16))
 
 reg("OmaStoic:TPS63802", *make_custom_sym("OmaStoic:TPS63802", "U", [
-    ("1", "VIN", "passive", "L"), ("2", "EN", "passive", "L"), ("3", "GND", "passive", "L"), ("4", "L1", "passive", "L"),
-    ("5", "L2", "passive", "R"), ("6", "VOUT", "passive", "R"), ("7", "FB", "passive", "R"), ("8", "MODE", "passive", "R"),
-], w=17.78, h=15.24))
+    ("10", "VIN", "passive", "L"), ("1", "EN", "passive", "L"), ("2", "MODE", "passive", "L"), ("3", "AGND", "passive", "L"), ("9", "L1", "passive", "L"),
+    ("7", "L2", "passive", "R"), ("6", "VOUT", "passive", "R"), ("4", "FB", "passive", "R"), ("5", "PG", "passive", "R"), ("8", "PGND", "passive", "R"),
+], w=20.32, h=17.78))
 
-reg("OmaStoic:RV3028", *make_custom_sym("OmaStoic:RV3028", "U", [
-    ("1", "CLKOUT", "passive", "L"), ("2", "INT", "passive", "L"), ("3", "SCL", "passive", "L"), ("4", "SDA", "passive", "L"),
-    ("5", "GND", "passive", "R"), ("6", "VBACK", "passive", "R"), ("7", "VDD", "passive", "R"), ("8", "EVI", "passive", "R"),
+reg("OmaStoic:RV8263", *make_custom_sym("OmaStoic:RV8263", "U", [
+    ("1", "NC", "passive", "L"), ("2", "VSS", "passive", "L"), ("3", "CLKOE", "passive", "L"), ("4", "INT", "passive", "L"),
+    ("5", "VDD", "passive", "R"), ("6", "CLKOUT", "passive", "R"), ("7", "SCL", "passive", "R"), ("8", "SDA", "passive", "R"),
 ], w=17.78, h=15.24))
 
 reg("OmaStoic:TPS22918", *make_custom_sym("OmaStoic:TPS22918", "U", [
@@ -207,7 +207,7 @@ def place(lib_id, ref, val, fp, lcsc, sx, sy, pin_nets):
             add_wire(wx, wy, wx + dx, wy)
             add_glabel(net, wx + dx, wy, rot=rot)
 
-place("OmaStoic:ESP32-C6-MINI-1", "U1", "ESP32-C6-MINI-1-N8", "RF_Module:ESP32-C6-MINI-1", "C5725517", 140.0, 90.0, {
+place("OmaStoic:ESP32-C6-MINI-1", "U1", "ESP32-C6-MINI-1-N4", "RF_Module:ESP32-C6-MINI-1", "C5736265", 140.0, 90.0, {
     "1": "GND", "3": "+3V3", "8": "ESP_EN",
     "12": "BAT_ADC", "5": "BTN_USER", "6": "ACC_INT1", "4": "RTC_INT",
     "7": "EPD_PWR_EN", "13": "I2C_SDA", "15": "I2C_SCL",
@@ -218,7 +218,7 @@ place("OmaStoic:ESP32-C6-MINI-1", "U1", "ESP32-C6-MINI-1-N8", "RF_Module:ESP32-C
     "31": "UART0_TX", "32": "UART0_RX",
 })
 
-place("OmaStoic:USB4105", "J1", "USB4105-GF-A", "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "C2765186", 40.0, 45.0, {
+place("OmaStoic:USB4105", "J1", "TYPE-C-31-M-12", "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "C165948", 40.0, 45.0, {
     "A1": "GND", "A4": "VBUS", "A5": "USB_CC1", "B5": "USB_CC2", "A6": "USB_DP_RAW", "A7": "USB_DM_RAW"
 })
 place("OmaStoic:USBLC6", "D1", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", "C7519", 80.0, 45.0, {
@@ -227,9 +227,11 @@ place("OmaStoic:USBLC6", "D1", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", "C7
 place("OmaStoic:R", "R2", "5.1k", "Resistor_SMD:R_0603_1608Metric", "C23186", 40.0, 70.0, {"1": "USB_CC1", "2": "GND"})
 place("OmaStoic:R", "R3", "5.1k", "Resistor_SMD:R_0603_1608Metric", "C23186", 40.0, 82.0, {"1": "USB_CC2", "2": "GND"})
 
-place("OmaStoic:BQ25180", "U2", "BQ25180YBGR", "Package_DFN_QFN:DFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.6mm", "C5350691", 40.0, 115.0, {
-    "1": "VBUS", "2": "GND", "3": "CHG_TS", "4": "I2C_SDA", "5": "I2C_SCL", "6": "VSYS", "7": "+BATT", "8": None
+place("OmaStoic:BQ25185", "U2", "BQ25185DLHR", "Package_DFN_QFN:Texas_DLH0010A_WSON-10-1EP_2.2x2mm_P0.4mm_EP0.9x1.5mm", "C19725033", 40.0, 115.0, {
+    "1": "VSYS", "2": "+BATT", "3": None, "4": "GND", "5": "GND", "6": "CHG_TS", "7": "CHG_VSET", "8": "CHG_ISET", "9": None, "10": "VBUS"
 })
+place("OmaStoic:R", "R18", "1k", "Resistor_SMD:R_0603_1608Metric", "C21190", 80.0, 102.0, {"1": "CHG_ISET", "2": "GND"})
+place("OmaStoic:R", "R19", "18k", "Resistor_SMD:R_0603_1608Metric", "C25810", 80.0, 90.0, {"1": "CHG_VSET", "2": "GND"})
 place("OmaStoic:JST_PH_2P", "J2", "S2B-PH-SM4-TB", "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "C295747", 40.0, 145.0, {
     "1": "+BATT", "2": "GND"
 })
@@ -238,14 +240,14 @@ place("OmaStoic:C", "C4", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 80
 place("OmaStoic:C", "C5", "10uF", "Capacitor_SMD:C_0805_2012Metric", "C15850", 80.0, 140.0, {"1": "VSYS", "2": "GND"})
 place("OmaStoic:C", "C6", "10uF", "Capacitor_SMD:C_0805_2012Metric", "C15850", 80.0, 152.0, {"1": "+BATT", "2": "GND"})
 
-place("OmaStoic:TPS63802", "U3", "TPS63802DLAR", "Package_SON:VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm", "C2687158", 40.0, 185.0, {
-    "1": "VSYS", "2": "VSYS", "3": "GND", "4": "BB_L1", "5": "BB_L2", "6": "+3V3", "7": "BB_FB", "8": "GND"
+place("OmaStoic:TPS63802", "U3", "TPS63802DLAR", "Package_SON:WSON-10-1EP_2x3mm_P0.5mm_EP0.84x2.4mm", "C2845237", 40.0, 185.0, {
+    "1": "VSYS", "2": "GND", "3": "GND", "4": "BB_FB", "5": None, "6": "+3V3", "7": "BB_L2", "8": "GND", "9": "BB_L1", "10": "VSYS"
 })
-place("OmaStoic:L", "L1", "1.0uH_SHIELDED", "Inductor_SMD:L_Changjiang_FNR3015S", "C167218", 80.0, 178.0, {"1": "BB_L1", "2": "BB_L2"})
+place("OmaStoic:L", "L1", "FNR3015S1R0MT", "Inductor_SMD:L_Changjiang_FNR3015S", "C167743", 80.0, 178.0, {"1": "BB_L1", "2": "BB_L2"})
 place("OmaStoic:R", "R5", "100k", "Resistor_SMD:R_0603_1608Metric", "C25803", 80.0, 190.0, {"1": "+3V3", "2": "BB_FB"})
-place("OmaStoic:R", "R6", "18k", "Resistor_SMD:R_0603_1608Metric", "C22829", 80.0, 202.0, {"1": "BB_FB", "2": "GND"})
-place("OmaStoic:C", "C7", "22uF", "Capacitor_SMD:C_0805_2012Metric", "C59461", 115.0, 178.0, {"1": "VSYS", "2": "GND"})
-place("OmaStoic:C", "C8", "22uF", "Capacitor_SMD:C_0805_2012Metric", "C59461", 115.0, 190.0, {"1": "+3V3", "2": "GND"})
+place("OmaStoic:R", "R6", "18k", "Resistor_SMD:R_0603_1608Metric", "C25810", 80.0, 202.0, {"1": "BB_FB", "2": "GND"})
+place("OmaStoic:C", "C7", "22uF", "Capacitor_SMD:C_0805_2012Metric", "C296720", 115.0, 178.0, {"1": "VSYS", "2": "GND"})
+place("OmaStoic:C", "C8", "22uF", "Capacitor_SMD:C_0805_2012Metric", "C296720", 115.0, 190.0, {"1": "+3V3", "2": "GND"})
 place("OmaStoic:C", "C9", "100nF", "Capacitor_SMD:C_0603_1608Metric", "C14663", 115.0, 202.0, {"1": "+3V3", "2": "GND"})
 
 place("OmaStoic:R", "R1", "10k", "Resistor_SMD:R_0603_1608Metric", "C25804", 135.0, 35.0, {"1": "+3V3", "2": "ESP_EN"})
@@ -257,8 +259,8 @@ place("OmaStoic:R", "R8", "4.7k", "Resistor_SMD:R_0603_1608Metric", "C23162", 19
 place("OmaStoic:R", "R16", "10k", "Resistor_SMD:R_0603_1608Metric", "C25804", 225.0, 35.0, {"1": "+3V3", "2": "ESP_IO8"})
 place("OmaStoic:R", "R17", "10k", "Resistor_SMD:R_0603_1608Metric", "C25804", 225.0, 47.0, {"1": "+3V3", "2": "ESP_BOOT"})
 
-place("OmaStoic:RV3028", "U4", "RV-3028-C7", "Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm", "C3019759", 150.0, 155.0, {
-    "1": None, "2": "RTC_INT", "3": "I2C_SCL", "4": "I2C_SDA", "5": "GND", "6": "+3V3", "7": "+3V3", "8": "GND"
+place("OmaStoic:RV8263", "U4", "RV-8263-C7", "Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm", "C5138246", 150.0, 155.0, {
+    "1": None, "2": "GND", "3": "GND", "4": "RTC_INT", "5": "+3V3", "6": None, "7": "I2C_SCL", "8": "I2C_SDA"
 })
 place("OmaStoic:R", "R9", "100k", "Resistor_SMD:R_0603_1608Metric", "C25803", 150.0, 180.0, {"1": "+3V3", "2": "RTC_INT"})
 place("OmaStoic:C", "C10", "100nF", "Capacitor_SMD:C_0603_1608Metric", "C14663", 150.0, 192.0, {"1": "+3V3", "2": "GND"})
@@ -276,23 +278,23 @@ place("OmaStoic:R", "R14", "100k", "Resistor_SMD:R_0603_1608Metric", "C25803", 2
 place("OmaStoic:R", "R15", "100k", "Resistor_SMD:R_0603_1608Metric", "C25803", 240.0, 184.0, {"1": "BAT_ADC", "2": "GND"})
 place("OmaStoic:C", "C20", "100nF", "Capacitor_SMD:C_0603_1608Metric", "C14663", 265.0, 184.0, {"1": "BAT_ADC", "2": "GND"})
 
-place("OmaStoic:TPS22918", "U5", "TPS22918DBVR", "Package_TO_SOT_SMD:SOT-23-6", "C2071367", 225.0, 80.0, {
+place("OmaStoic:TPS22918", "U5", "TPS22918DBVR", "Package_TO_SOT_SMD:SOT-23-6", "C131941", 225.0, 80.0, {
     "1": "+3V3", "2": "GND", "3": "EPD_PWR_EN", "4": None, "5": "+3V3_EPD", "6": "+3V3_EPD"
 })
 place("OmaStoic:R", "R10", "100k", "Resistor_SMD:R_0603_1608Metric", "C25803", 225.0, 102.0, {"1": "EPD_PWR_EN", "2": "GND"})
 place("OmaStoic:C", "C11", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 225.0, 114.0, {"1": "+3V3", "2": "GND"})
 place("OmaStoic:C", "C12", "1uF", "Capacitor_SMD:C_0603_1608Metric", "C15849", 225.0, 126.0, {"1": "+3V3_EPD", "2": "GND"})
 
-place("OmaStoic:FPC24_EPD", "J3", "FH12-24S-0.5SH", "Connector_FFC-FPC:Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal", "C2856804", 270.0, 90.0, {
+place("OmaStoic:FPC24_EPD", "J3", "FH12-24S-0.5SH(55)", "Connector_FFC-FPC:Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal", "C202112", 270.0, 90.0, {
     "2": "EPD_GDR", "3": "EPD_RESE", "5": "EPD_VSH2", "8": "GND",
     "9": "EPD_BUSY", "10": "EPD_RST", "11": "EPD_DC", "12": "EPD_CS",
     "13": "EPD_SCK", "14": "EPD_MOSI", "15": "+3V3_EPD", "16": "+3V3_EPD",
     "17": "GND", "18": "EPD_VDD18", "20": "EPD_VSH1", "21": "EPD_PREVGH",
     "22": "EPD_VSL", "23": "EPD_PREVGL", "24": "EPD_VCOM"
 })
-place("OmaStoic:L", "L2", "47uH_SHIELDED", "Inductor_SMD:L_Changjiang_FNR4018S", "C169395", 315.0, 45.0, {"1": "+3V3_EPD", "2": "EPD_SW"})
+place("OmaStoic:L", "L2", "FNR4018S470MT", "Inductor_SMD:L_Changjiang_FNR4018S", "C167813", 315.0, 45.0, {"1": "+3V3_EPD", "2": "EPD_SW"})
 place("OmaStoic:NMOS", "Q1", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "C20917", 315.0, 62.0, {"1": "EPD_GDR", "2": "EPD_RESE", "3": "EPD_SW"})
-place("OmaStoic:R", "R11", "0.47R", "Resistor_SMD:R_0603_1608Metric", "C23143", 315.0, 78.0, {"1": "EPD_RESE", "2": "GND"})
+place("OmaStoic:R", "R11", "0.47R", "Resistor_SMD:R_0603_1608Metric", "C23411", 315.0, 78.0, {"1": "EPD_RESE", "2": "GND"})
 place("OmaStoic:R", "R12", "10k", "Resistor_SMD:R_0603_1608Metric", "C25804", 315.0, 90.0, {"1": "EPD_GDR", "2": "GND"})
 place("OmaStoic:D_Schottky", "D2", "B5819W", "Diode_SMD:D_SOD-123", "C8598", 350.0, 45.0, {"1": "EPD_PREVGH", "2": "EPD_SW"})
 place("OmaStoic:D_Schottky", "D3", "B5819W", "Diode_SMD:D_SOD-123", "C8598", 350.0, 58.0, {"1": "GND", "2": "EPD_CP_N"})
@@ -322,8 +324,8 @@ sch_content = f"""(kicad_sch
     (date "2026-12-21")
     (rev "A")
     (company "OmaStoic")
-    (comment 1 "4-Layer FR-4 ENIG | ESP32-C6-MINI-1-N8 | GDEY0426T82 219 PPI 4-Gray E-Ink")
-    (comment 2 "BQ25180 15nA Ship Mode | TPS63802 11uA Buck-Boost | RV-3028-C7 45nA RTC")
+    (comment 1 "4-Layer FR-4 ENIG | ESP32-C6-MINI-1-N4 | GDEY0426T82 219 PPI 4-Gray E-Ink")
+    (comment 2 "BQ25185 Standalone Power-Path Charger | TPS63802 11uA Buck-Boost | RV-8263-C7 190nA RTC")
   )
   (lib_symbols
 {chr(10).join(lib_defs)}

@@ -1,11 +1,10 @@
 #pragma once
 #include <stdint.h>
 
-// TI BQ25180 I2C LiPo Charger (15 nA ship mode, JEITA NTC monitoring)
+// TI BQ25185DLHR standalone 1-cell power-path LiPo charger (resistor-set 4.20 V / 300 mA ISET, 500 mA ILIM)
 class BQ25180PMIC {
 public:
-  static constexpr uint8_t I2C_ADDR = 0x6A;
-  bool begin();
-  bool enterShipMode();
+  bool begin() { return true; }
   bool isUsbPresent();
+  bool enterShipMode() { return true; }
 };

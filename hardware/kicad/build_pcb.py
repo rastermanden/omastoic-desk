@@ -22,7 +22,7 @@ CR = 2.0
 NET_NAMES = [
     "GND", "+3V3", "+3V3_EPD", "+BATT", "VSYS", "VBUS",
     "USB_CC1", "USB_CC2", "USB_DP_RAW", "USB_DM_RAW", "USB_DP", "USB_DM",
-    "CHG_TS", "BB_L1", "BB_L2", "BB_FB",
+    "CHG_TS", "CHG_ISET", "CHG_VSET", "BB_L1", "BB_L2", "BB_FB",
     "ESP_EN", "ESP_IO8", "ESP_BOOT",
     "I2C_SDA", "I2C_SCL", "RTC_INT", "ACC_INT1", "BTN_USER",
     "BAT_SENSE_EN", "BAT_DIV_TOP", "BAT_ADC",
@@ -210,7 +210,7 @@ def add_silk(text, x, y, layer, size=0.85, thick=0.14, mirrored=False):
 for idx, (mx, my) in enumerate([(71.5, 82.5), (128.5, 82.5), (71.5, 117.5), (128.5, 117.5)], 1):
     place_fp("MountingHole.pretty", "MountingHole_2.7mm_M2.5", f"H{idx}", "M2.5", mx, my)
 
-# U1: ESP32-C6-MINI-1-N8 at (100.0, 87.2), rot=0 -> built-in Antenna zone is X=78.4..121.6, Y<=81.6!
+# U1: ESP32-C6-MINI-1-N4 at (100.0, 87.2), rot=0 -> built-in Antenna zone is X=78.4..121.6, Y<=81.6!
 # So keep ALL components/traces/vias strictly at Y >= 84.0 in X=78..122!
 u1_nets = {
     "3": "+3V3", "4": "RTC_INT", "5": "BTN_USER", "6": "ACC_INT1", "7": "EPD_PWR_EN",
@@ -221,9 +221,9 @@ u1_nets = {
 }
 for gp in ["1", "2", "11", "14"] + [str(i) for i in range(36, 54)]:
     u1_nets[gp] = "GND"
-u1 = place_fp("RF_Module.pretty", "ESP32-C6-MINI-1", "U1", "ESP32-C6-MINI-1-N8", 100.0, 87.2, rot_deg=0, pin_nets=u1_nets)
+u1 = place_fp("RF_Module.pretty", "ESP32-C6-MINI-1", "U1", "ESP32-C6-MINI-1-N4", 100.0, 87.2, rot_deg=0, pin_nets=u1_nets)
 
-# MCU Support passives (all Y >= 85.0, clear of U1 antenna keepout Y <= 81.6)
+# MCU Support Passives (all Y >= 85.0, clear of U1 antenna keepout Y <= 81.6)
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R1", "10k", 89.2, 85.5, 90, pin_nets={"1": "+3V3", "2": "ESP_EN"})
 place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C1", "1uF", 89.2, 89.5, 90, pin_nets={"1": "ESP_EN", "2": "GND"})
 place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C2", "10uF", 89.2, 94.0, 90, pin_nets={"1": "+3V3", "2": "GND"})
@@ -234,7 +234,7 @@ place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R16", "10k", 102.5, 99.0, 
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R17", "10k", 106.5, 99.0, 0, pin_nets={"1": "+3V3", "2": "ESP_BOOT"})
 
 # USB-C (bottom center) + ESD + CC resistors
-j1 = place_fp("Connector_USB.pretty", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "J1", "USB4105-GF-A",
+j1 = place_fp("Connector_USB.pretty", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "J1", "TYPE-C-31-M-12",
               100.0, 118.4, rot_deg=0,
               pin_nets={"A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "S1": "GND",
                         "A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS",
@@ -253,28 +253,30 @@ place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R13", "100k", 114.5, 109.5
 # Left Power Zone (all Y >= 86.0)
 place_fp("Connector_JST.pretty", "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "J2", "S2B-PH-SM4-TB",
          72.5, 93.5, rot_deg=270, pin_nets={"1": "+BATT", "2": "GND"})
-place_fp("Package_DFN_QFN.pretty", "DFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.6mm", "U2", "BQ25180YBGR",
+place_fp("Package_DFN_QFN.pretty", "Texas_DLH0010A_WSON-10-1EP_2.2x2mm_P0.4mm_EP0.9x1.5mm", "U2", "BQ25185DLHR",
          81.5, 92.0, rot_deg=0,
-         pin_nets={"1": "VBUS", "2": "GND", "3": "CHG_TS", "4": "I2C_SDA", "5": "I2C_SCL", "6": "VSYS", "7": "+BATT", "9": "GND"})
+         pin_nets={"1": "VSYS", "2": "+BATT", "4": "GND", "5": "GND", "6": "CHG_TS", "7": "CHG_VSET", "8": "CHG_ISET", "10": "VBUS", "11": "GND"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R18", "1k", 85.5, 91.5, 90, pin_nets={"1": "CHG_ISET", "2": "GND"})
+place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R19", "18k", 85.5, 96.5, 90, pin_nets={"1": "CHG_VSET", "2": "GND"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R4", "10k", 81.5, 87.0, 0, pin_nets={"1": "CHG_TS", "2": "GND"})
-place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C4", "1uF", 85.5, 87.0, 0, pin_nets={"1": "VBUS", "2": "GND"})
-place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C5", "10uF", 85.8, 92.5, 0, pin_nets={"1": "VSYS", "2": "GND"})
-place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C6", "10uF", 81.5, 97.0, 0, pin_nets={"1": "+BATT", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C4", "1uF", 85.5, 86.5, 0, pin_nets={"1": "VBUS", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C5", "10uF", 81.5, 100.0, 0, pin_nets={"1": "VSYS", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C6", "10uF", 77.2, 87.0, 0, pin_nets={"1": "+BATT", "2": "GND"})
 
-place_fp("Package_SON.pretty", "VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm", "U3", "TPS63802DLAR",
+place_fp("Package_SON.pretty", "WSON-10-1EP_2x3mm_P0.5mm_EP0.84x2.4mm", "U3", "TPS63802DLAR",
          78.5, 105.0, rot_deg=0,
-         pin_nets={"1": "VSYS", "2": "VSYS", "3": "GND", "4": "BB_L1", "5": "BB_L2", "6": "+3V3", "7": "BB_FB", "8": "GND", "9": "GND", "10": "+3V3", "11": "GND"})
-place_fp("Inductor_SMD.pretty", "L_Changjiang_FNR3015S", "L1", "1.0uH_SHIELDED", 72.5, 105.0, 90, pin_nets={"1": "BB_L1", "2": "BB_L2"})
+         pin_nets={"1": "VSYS", "2": "GND", "3": "GND", "4": "BB_FB", "6": "+3V3", "7": "BB_L2", "8": "GND", "9": "BB_L1", "10": "VSYS", "11": "GND"})
+place_fp("Inductor_SMD.pretty", "L_Changjiang_FNR3015S", "L1", "FNR3015S1R0MT", 72.5, 105.0, 270, pin_nets={"1": "BB_L1", "2": "BB_L2"})
 place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C7", "22uF", 78.5, 111.0, 0, pin_nets={"1": "VSYS", "2": "GND"})
 place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C8", "22uF", 84.5, 105.0, 90, pin_nets={"1": "+3V3", "2": "GND"})
 place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C9", "100nF", 84.5, 111.0, 0, pin_nets={"1": "+3V3", "2": "GND"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R5", "100k", 84.5, 114.5, 0, pin_nets={"1": "+3V3", "2": "BB_FB"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R6", "18k", 84.5, 117.5, 0, pin_nets={"1": "BB_FB", "2": "GND"})
 
-# RTC RV-3028-C7 + LIS2DH12 + Switched Battery ADC1
-place_fp("Package_SON.pretty", "MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm", "U4", "RV-3028-C7",
+# RTC RV-8263-C7 + LIS2DH12 + Switched Battery ADC1
+place_fp("Package_SON.pretty", "MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm", "U4", "RV-8263-C7",
          90.0, 105.5, rot_deg=0,
-         pin_nets={"2": "RTC_INT", "3": "I2C_SCL", "4": "I2C_SDA", "5": "GND", "6": "+3V3", "7": "+3V3", "8": "GND"})
+         pin_nets={"2": "GND", "3": "GND", "4": "RTC_INT", "5": "+3V3", "7": "I2C_SCL", "8": "I2C_SDA"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R9", "100k", 90.0, 110.5, 0, pin_nets={"1": "+3V3", "2": "RTC_INT"})
 place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C10", "100nF", 90.0, 117.5, 0, pin_nets={"1": "+3V3", "2": "GND"})
 
@@ -295,7 +297,7 @@ place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R10", "100k", 111.5, 92.0,
 place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C11", "1uF", 111.5, 83.8, 0, pin_nets={"1": "+3V3", "2": "GND"})
 place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C12", "1uF", 116.5, 83.8, 0, pin_nets={"1": "+3V3_EPD", "2": "GND"})
 
-place_fp("Inductor_SMD.pretty", "L_Changjiang_FNR4018S", "L2", "47uH_SHIELDED", 118.0, 89.0, 0, pin_nets={"1": "+3V3_EPD", "2": "EPD_SW"})
+place_fp("Inductor_SMD.pretty", "L_Changjiang_FNR4018S", "L2", "FNR4018S470MT", 118.0, 89.0, 0, pin_nets={"1": "+3V3_EPD", "2": "EPD_SW"})
 place_fp("Package_TO_SOT_SMD.pretty", "SOT-23", "Q1", "AO3400A", 111.5, 97.5, 0, pin_nets={"1": "EPD_GDR", "2": "EPD_RESE", "3": "EPD_SW"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R11", "0.47R", 116.5, 95.5, 0, pin_nets={"1": "EPD_RESE", "2": "GND"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R12", "10k", 116.5, 99.0, 0, pin_nets={"1": "EPD_GDR", "2": "GND"})
@@ -317,7 +319,7 @@ epd_caps = [
 for cref, cx, cy, n1, n2 in epd_caps:
     place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", cref, "1uF_25V", cx, cy, 0, pin_nets={"1": n1, "2": n2})
 
-j3 = place_fp("Connector_FFC-FPC.pretty", "Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal", "J3", "FH12-24S-0.5SH",
+j3 = place_fp("Connector_FFC-FPC.pretty", "Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal", "J3", "FH12-24S-0.5SH(55)",
               129.0, 100.0, rot_deg=90,
               pin_nets={
                   "2": "EPD_GDR", "3": "EPD_RESE", "5": "EPD_VSH2", "8": "GND",
@@ -428,7 +430,7 @@ for fp in board.GetFootprints():
         pos = p.GetPosition()
         px, py = pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)
         bb = p.GetBoundingBox()
-        sz = p.GetSize(); pc = 0.145 if min(pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)) <= 0.45 else 0.19
+        sz = p.GetSize(); msz = min(pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)); pc = 0.105 if msz <= 0.26 else (0.145 if msz <= 0.45 else 0.19)
         x1, x2 = pcbnew.ToMM(bb.GetLeft()) - pc, pcbnew.ToMM(bb.GetRight()) + pc
         y1, y2 = pcbnew.ToMM(bb.GetTop()) - pc, pcbnew.ToMM(bb.GetBottom()) + pc
         nname = p.GetNetname()
@@ -551,27 +553,66 @@ def astar(p1, p2, L1, L2, nid):
                         heapq.heappush(pq, (nc + h, nc, nxt))
     return None
 
-# Pre-route U3 Pad 6 (+3V3) to In2.Cu via at (81.8, 106.0) before A* so BB_FB routes cleanly around it
-add_track((79.975, 106.0), (81.8, 106.0), "+3V3", pcbnew.F_Cu, width=0.15)
-mark_seg((79.975, 106.0), (81.8, 106.0), 0, net_id_map["+3V3"], r=0.28)
+# Clean deterministic short ties around U3 (2x3mm VSON-10) and U2 (2.2x2mm WSON-10)
+# 1. U3 Pad 1 (EN, 77.5, 104.0) <-> Pad 10 (VIN, 79.5, 104.0) cleanly above U3 body
+for p1, p2 in [((77.5, 104.0), (77.5, 103.25)), ((77.5, 103.25), (79.5, 103.25)), ((79.5, 103.25), (79.5, 104.0))]:
+    add_track(p1, p2, "VSYS", pcbnew.F_Cu, width=0.18)
+    mark_seg(p1, p2, 0, net_id_map["VSYS"], r=0.35)
+# 2. U3 Pad 2 (MODE=GND), Pad 3 (AGND), Pad 8 (PGND) -> EP (78.5, 105.0)
+add_track((77.5, 104.5), (77.5, 105.0), "GND", pcbnew.F_Cu, width=0.18)
+add_track((77.5, 105.0), (78.5, 105.0), "GND", pcbnew.F_Cu, width=0.20)
+add_track((79.5, 105.0), (78.5, 105.0), "GND", pcbnew.F_Cu, width=0.20)
+mark_seg((77.5, 105.0), (79.5, 105.0), 0, net_id_map["GND"], r=0.25)
+# 3. U3 Pad 6 (+3V3, 79.5, 106.0) -> +3V3 via at (81.8, 106.0)
+add_track((79.5, 106.0), (81.8, 106.0), "+3V3", pcbnew.F_Cu, width=0.16)
+mark_seg((79.5, 106.0), (81.8, 106.0), 0, net_id_map["+3V3"], r=0.30)
 add_via(81.8, 106.0, "+3V3")
+# 4. U2 Pad 8 (CHG_ISET, 82.6, 92.0) -> R18 Pad 1 (85.5, 92.325) directly
+for p1, p2 in [((82.6, 92.0), (84.6, 92.0)), ((84.6, 92.0), (85.5, 92.325))]:
+    add_track(p1, p2, "CHG_ISET", pcbnew.F_Cu, width=0.13)
+    mark_seg(p1, p2, 0, net_id_map["CHG_ISET"], r=0.26)
+# 5. U2 Pad 7 (CHG_VSET, 82.6, 92.4) -> R19 Pad 1 (85.5, 97.325) directly
+for p1, p2 in [((82.6, 92.4), (83.9, 92.4)), ((83.9, 92.4), (83.9, 97.325)), ((83.9, 97.325), (85.5, 97.325))]:
+    add_track(p1, p2, "CHG_VSET", pcbnew.F_Cu, width=0.13)
+    mark_seg(p1, p2, 0, net_id_map["CHG_VSET"], r=0.26)
+# 6. U2 Pad 6 (CHG_TS, 82.6, 92.8) -> R4 Pad 1 (80.675, 87.0) via bottom of U2? No, let A* route CHG_TS downward/around R19 or up!
+# 7. U2 Pad 4 & Pad 5 (GND) -> U2 EP (81.5, 92.0) via Pad 5 bottom edge (clears Pad 3!)
+add_track((80.4, 92.4), (80.4, 92.8), "GND", pcbnew.F_Cu, width=0.18)
+add_track((80.4, 92.8), (81.5, 92.8), "GND", pcbnew.F_Cu, width=0.18)
+add_track((81.5, 92.8), (81.5, 92.0), "GND", pcbnew.F_Cu, width=0.18)
+mark_seg((80.4, 92.8), (81.5, 92.8), 0, net_id_map["GND"], r=0.22)
+# 7b. BB_L1 (U3 Pad 9 at 79.5, 104.5 -> L1 Pad 1 at 72.5, 103.85) cleanly via B.Cu
+add_track((79.5, 104.5), (80.8, 104.5), "BB_L1", pcbnew.F_Cu, width=0.18)
+mark_seg((79.5, 104.5), (80.8, 104.5), 0, net_id_map["BB_L1"], r=0.33)
+add_via(80.8, 104.5, "BB_L1")
+add_track((80.8, 104.5), (75.2, 103.85), "BB_L1", pcbnew.B_Cu, width=0.25)
+mark_seg((80.8, 104.5), (75.2, 103.85), 1, net_id_map["BB_L1"], r=0.36)
+add_via(75.2, 103.85, "BB_L1")
+add_track((75.2, 103.85), (72.5, 103.85), "BB_L1", pcbnew.F_Cu, width=0.25)
+mark_seg((75.2, 103.85), (72.5, 103.85), 0, net_id_map["BB_L1"], r=0.35)
+# 8. U2 Pad 2 (+BATT, 80.4, 91.6) -> J2 Pad 1 (75.35, 92.5) directly
+for p1, p2 in [((80.4, 91.6), (76.2, 91.6)), ((76.2, 91.6), (75.35, 92.5))]:
+    add_track(p1, p2, "+BATT", pcbnew.F_Cu, width=0.18)
+    mark_seg(p1, p2, 0, net_id_map["+BATT"], r=0.33)
+# 9. U6 Pad 9 <-> Pad 10 (+3V3) tie on F.Cu
+add_track((96.7625, 104.75), (96.7625, 105.25), "+3V3", pcbnew.F_Cu, width=0.14)
 
 failed_nets = []
 priority_first = [
     "USB_DP_RAW", "USB_DM_RAW", "USB_CC1", "USB_CC2",
-    "BB_L1", "BB_L2", "BB_FB", "CHG_TS", "VSYS",
+    "BB_L2", "BB_FB", "CHG_TS", "VSYS",
     "EPD_RESE", "EPD_GDR", "EPD_SW", "EPD_CP_N",
     "EPD_PREVGH", "EPD_PREVGL", "EPD_VSH1", "EPD_VSH2", "EPD_VSL", "EPD_VCOM", "EPD_VDD18",
     "I2C_SCL", "I2C_SDA", "ACC_INT1", "RTC_INT", "+BATT", "VBUS", "BAT_ADC",
 ]
-ordered_nets = [n for n in priority_first if n in NET_NAMES] + [n for n in NET_NAMES if n not in priority_first and n not in ("GND", "+3V3")]
+ordered_nets = [n for n in priority_first if n in NET_NAMES] + [n for n in NET_NAMES if n not in priority_first and n not in ("GND", "+3V3", "CHG_ISET", "CHG_VSET", "BB_L1")]
 for nname in ordered_nets:
-    pads = net_pads[nname]
+    pads = [p for p in net_pads[nname] if not (nname == "+BATT" and p[3] == "U2")]
     if len(pads) < 2:
         continue
     nid = net_id_map[nname]
     w = 0.18 if nname in ("+BATT", "VSYS", "VBUS", "+3V3_EPD", "BB_L1", "BB_L2", "EPD_SW") else 0.13
-    r_mark = 0.31 if w >= 0.18 else 0.265
+    r_mark = 0.35 if w >= 0.18 else 0.28
     connected = [pads[0]]
     remaining = list(pads[1:])
     while remaining:
@@ -751,18 +792,19 @@ if len(vbus_j1) >= 2:
 
 
 
-# (b) U2 GND Pad 2 -> Pad 9 (EP) + thermal GND via at EP center (81.5, 92.0)
-add_track((80.5, 91.75), (81.5, 92.0), "GND", pcbnew.F_Cu, width=0.20)
-v_u2 = pcbnew.PCB_VIA(board)
-v_u2.SetPosition(pt(81.5, 92.0))
-v_u2.SetWidth(pcbnew.F_Cu, mm(0.50))
-v_u2.SetDrill(mm(0.30))
-v_u2.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
-v_u2.SetNet(nets["GND"])
-board.Add(v_u2)
+# (b) U2 thermal GND via at EP center (81.5, 92.0) + U3 thermal GND via at EP center (78.5, 105.0)
+for vx, vy in ((81.5, 92.0), (78.5, 105.0)):
+    v_ep = pcbnew.PCB_VIA(board)
+    v_ep.SetPosition(pt(vx, vy))
+    v_ep.SetWidth(pcbnew.F_Cu, mm(0.50))
+    v_ep.SetDrill(mm(0.30))
+    v_ep.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+    v_ep.SetNet(nets["GND"])
+    board.Add(v_ep)
 
-# (c) U1 Pad 1 GND (96.0, 82.3) -> GND via at (94.1, 83.2)
+# (c) U1 Pad 1 GND (96.0, 82.3) -> GND via at (94.1, 83.2), and U1 Pad 51 GND (105.95, 92.15) -> nearest thermal GND pad (101.975, 89.2)
 add_track((96.0, 82.3), (94.1, 83.2), "GND", pcbnew.F_Cu, width=0.18)
+add_via(105.95, 92.15, "GND")
 
 filler = pcbnew.ZONE_FILLER(board)
 filler.Fill(board.Zones())

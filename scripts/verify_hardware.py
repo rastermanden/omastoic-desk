@@ -24,7 +24,7 @@ BANNED_PARTS = [
     (r"\bCH340[A-Z]?\b", "CH340 USB-UART bridge"),
     (r"\bLM7805\b|\b7805\b", "7805 linear regulator"),
     (r"\bLM2596\b", "LM2596 obsolete 150 kHz buck"),
-    (r"\bTP4056\b", "TP4056 linear charger (use BQ25180)"),
+    (r"\bTP4056\b", "TP4056 linear charger (use BQ25185)"),
     (r"\bESP8266\b", "ESP8266 aging MCU"),
     (r"\bATMEGA328P?\b", "ATmega328P"),
     (r"\bDHT11\b|\bDHT22\b", "DHT11/22 sensor"),
@@ -67,7 +67,7 @@ with BOM_PATH.open(newline="", encoding="utf-8") as f:
             errors.append(f"MPN/footprint mismatch ({refs}): B5819W requires SOD-123, got {fp}")
         if "ESP32-C6-MINI-1" in comment and "ESP32-C6-MINI-1" not in fp:
             errors.append(f"MPN/footprint mismatch ({refs}): {comment} vs {fp}")
-        if "RV-3028-C7" in comment and "MicroCrystal_C7" not in fp:
+        if "RV-8263-C7" in comment and "MicroCrystal_C7" not in fp:
             errors.append(f"MPN/footprint mismatch ({refs}): {comment} vs {fp}")
         if "LIS2DH12" in comment and "LGA-12" not in fp:
             errors.append(f"MPN/footprint mismatch ({refs}): {comment} vs {fp}")

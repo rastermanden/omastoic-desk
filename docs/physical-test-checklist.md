@@ -5,8 +5,8 @@
 ## 1. Power & Battery Safety
 - [ ] **JST-PH Polarity Check:** Confirm Pin 1 = `+BATT` (red) and Pin 2 = `GND` (black) on `J2` before plugging in the protected 2500 mAh LiPo cell (UN38.3 / IEC 62133 certified).
 - [ ] **3.3 V Buck-Boost Regulation:** Measure `+3V3` at `TP5` across `3.0 V - 4.2 V` battery voltage (`TPS63802` target: `3.28-3.33 V`, ripple < 30 mV).
-- [ ] **USB-C Charging & Thermal:** Plug in USB-C (5 V), verify `BQ25180` charges cleanly and terminates at 4.20 V with zero hot spots (> 45 C).
-- [ ] **Ship Mode Verification:** Issue `BQ25180` ship-mode command and confirm quiescent current drops to < 1 uA (spec: ~15 nA) and wakes cleanly on USB-C plug-in or button press.
+- [ ] **USB-C Charging & Thermal:** Plug in USB-C (5 V), verify `BQ25185DLHR` charges cleanly and terminates at 4.20 V with zero hot spots (> 45 C).
+- [ ] **Ship Mode Verification:** Verify `BQ25185DLHR` battery-only quiescent current (< 500 nA) and clean power-path switchover on USB-C plug-in.
 - [ ] **Whole-Board Deep Sleep (PPK2):** Measure full board deep sleep current on Nordic PPK2 with `TPS22918` OFF and Wi-Fi OFF — **Pass threshold: < 45 uA** (design target: ~38 uA).
 
 ## 2. E-Ink Display & Typography
@@ -15,7 +15,7 @@
 - [ ] **Refresh Timing:** Verify full 4-gray refresh completes in ~3.5-4.0 s without brownout at 3.1 V battery.
 
 ## 3. Controls, RTC & Browser `/setup`
-- [ ] **Daily RTC Wake:** Verify `RV-3028-C7` wakes the MCU on `GPIO4` at the configured hour with < 2 s/month drift.
+- [ ] **Daily RTC Wake:** Verify `RV-8263-C7` wakes the MCU on `GPIO4` at the configured hour with clean daily alarm wake.
 - [ ] **Rear Flush Brass Button & Tap Wake:** Confirm short press advances quote, 3 s hold enters `/setup` USB-C mode, and optional `LIS2DH12` top-wood double-tap triggers cleanly without false desk-vibration wakes.
 - [ ] **Browser `/setup` Round-Trip:** Test `/setup` in Chrome/Brave over USB-C: read status, change refresh hour + portrait style, upload a custom quote, verify NVS persistence across power cycle.
 - [ ] **Optional Wi-Fi OTA:** Confirm Wi-Fi stays 100% OFF by default; enable optional Wi-Fi OTA on `/setup`, verify HTTPS manifest check works and Wi-Fi powers completely OFF afterward.

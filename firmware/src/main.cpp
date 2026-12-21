@@ -86,7 +86,7 @@ void setup() {
   // Optional HTTPS OTA check ONLY if owner explicitly enabled Wi-Fi OTA on /setup
   cfgOta.checkHttpsOtaIfEnabled(cfg);
 
-  // Schedule next daily wake on RV-3028-C7 (45 nA)
+  // Schedule next daily wake on RV-8263-C7 (190 nA)
   if (rtc.begin()) {
     rtc.setDailyAlarm(cfg.refreshHour, 0);
   }

@@ -71,12 +71,12 @@
     },
     {
       "id": "battery-6-12-months",
-      "statement": "6-12+ months per USB-C charge via ~38 uA deep sleep, 45 nA RTC, rail-gated E-Ink, and 15 nA ship mode",
+      "statement": "6-12+ months per USB-C charge via ~38 uA deep sleep, 190 nA RTC, rail-gated E-Ink, and BQ25185 power-path charger",
       "evidence": [
         {
           "type": "bom",
           "file": "hardware/kicad/fab/bom.csv",
-          "match": "RV-3028-C7"
+          "match": "RV-8263-C7"
         },
         {
           "type": "bom",
@@ -91,7 +91,7 @@
         {
           "type": "bom",
           "file": "hardware/kicad/fab/bom.csv",
-          "match": "BQ25180YBGR"
+          "match": "BQ25185DLHR"
         },
         {
           "type": "firmware",

@@ -24,18 +24,19 @@ uint8_t RV3028RTC::readReg(uint8_t reg) {
 }
 
 bool RV3028RTC::setDailyAlarm(uint8_t hour24, uint8_t minute) {
-  // Match minute & hour, ignore weekday/date (bit 7 = 1 disables weekday alarm)
+  // RV-8263-C7 alarm registers: 0x0B sec, 0x0C min, 0x0D hour, 0x0E date, 0x0F weekday (bit 7 = 1 disables)
   bool ok = true;
-  ok &= writeReg(0x07, toBcd(minute) & 0x7F);
-  ok &= writeReg(0x08, toBcd(hour24) & 0x7F);
-  ok &= writeReg(0x09, 0x80);
-  uint8_t ctrl2 = readReg(0x0F);
-  ok &= writeReg(0x0F, (ctrl2 | 0x08)); // Enable AIE (Alarm Interrupt Enable on INT pin)
-  ok &= clearAlarmFlag();
+  ok &= writeReg(0x0B, 0x80); // Ignore seconds
+  ok &= writeReg(0x0C, toBcd(minute) & 0x7F);
+  ok &= writeReg(0x0D, toBcd(hour24) & 0x7F);
+  ok &= writeReg(0x0E, 0x80); // Ignore date
+  ok &= writeReg(0x0F, 0x80); // Ignore weekday
+  uint8_t ctrl2 = readReg(0x01);
+  ok &= writeReg(0x01, (ctrl2 | 0x80) & ~0x40); // Set AIE (bit 7), clear AF (bit 6)
   return ok;
 }
 
 bool RV3028RTC::clearAlarmFlag() {
-  uint8_t status = readReg(0x0E);
-  return writeReg(0x0E, status & ~0x04); // Clear AF
+  uint8_t ctrl2 = readReg(0x01);
+  return writeReg(0x01, ctrl2 & ~0x40); // Clear AF (bit 6)
 }

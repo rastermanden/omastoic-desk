@@ -1,14 +1,14 @@
 #pragma once
 // Exact 1:1 pin mapping for OmaStoic Desk Rev A (hardware/kicad/omastoic_desk.kicad_sch)
 
-// I2C Bus (BQ25180 @ 0x6A, RV-3028-C7 @ 0x52, LIS2DH12 @ 0x18)
+// I2C Bus (RV-8263-C7 @ 0x51, LIS2DH12 @ 0x18; BQ25185 is standalone)
 static constexpr int PIN_I2C_SDA      = 6;
 static constexpr int PIN_I2C_SCL      = 7;
 
 // Wake & Control Inputs (all RTC-wakeup capable, zero strapping pin conflicts)
 static constexpr int PIN_BTN_USER     = 2;   // Rear flush solid-brass tactile switch (active LOW)
 static constexpr int PIN_ACC_INT1     = 3;   // LIS2DH12 double-tap wake interrupt
-static constexpr int PIN_RTC_INT      = 4;   // RV-3028-C7 daily alarm interrupt (active LOW, open-drain)
+static constexpr int PIN_RTC_INT      = 4;   // RV-8263-C7 daily alarm interrupt (active LOW, open-drain)
 
 // E-Ink Power Gating (TPS22918 high-side load switch -> 0 uA EPD sleep draw)
 static constexpr int PIN_EPD_PWR_EN   = 5;   // Active HIGH enables +3V3_EPD
