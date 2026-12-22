@@ -285,7 +285,7 @@ place_fp("OmaStoic.pretty", "SC7A20H_LGA-12_2x2mm_P0.50mm", "U6", "SC7A20HTR",
          96.0, 105.5, rot_deg=0,
          pin_nets={"1": None, "2": "I2C_SDA", "3": "+3V3", "4": "GND", "5": "ACC_INT1", "7": "+3V3", "8": "GND", "9": "GND", "10": "+3V3", "12": "I2C_SCL"})
 # C19 at pin 3 VDDIO (above-left), C23 at pin 7 VDD (right). Direct left/right seats collide with U4/U6 courtyards.
-place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C19", "100nF", 94.10, 108.20, 0, pin_nets={"1": "+3V3", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C19", "100nF", 94.10, 108.20, 180, pin_nets={"1": "+3V3", "2": "GND"})
 place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C23", "100nF", 99.45, 106.25, 0, pin_nets={"1": "+3V3", "2": "GND"})
 
 place_fp("Package_TO_SOT_SMD.pretty", "SOT-23", "Q2", "AO3401A", 121.0, 112.0, 0, pin_nets={"1": "BAT_SENSE_EN", "2": "+BATT", "3": "BAT_DIV_TOP"})
@@ -601,6 +601,13 @@ for p1, p2 in [((80.4, 91.6), (76.2, 91.6)), ((76.2, 91.6), (75.35, 92.5))]:
 for p1, p2 in [((96.975, 104.75), (97.70, 104.75)), ((97.70, 104.75), (97.70, 106.25)), ((97.70, 106.25), (96.975, 106.25))]:
     add_track(p1, p2, "+3V3", pcbnew.F_Cu, width=0.14)
     mark_seg(p1, p2, 0, net_id_map["+3V3"], r=0.28)
+# 10. C19 +3V3 (rot 180, pad toward U6) -> U6 pin 3, left of the LGA pads; GND via beside C19 GND pad
+for p1, p2 in [((94.875, 108.20), (94.40, 108.20)), ((94.40, 108.20), (94.40, 105.75)), ((94.40, 105.75), (95.025, 105.75))]:
+    add_track(p1, p2, "+3V3", pcbnew.F_Cu, width=0.14)
+    mark_seg(p1, p2, 0, net_id_map["+3V3"], r=0.28)
+add_track((93.325, 108.20), (93.325, 109.05), "GND", pcbnew.F_Cu, width=0.14)
+mark_seg((93.325, 108.20), (93.325, 109.05), 0, net_id_map["GND"], r=0.28)
+add_via(93.325, 109.05, "GND")
 
 failed_nets = []
 priority_first = [
