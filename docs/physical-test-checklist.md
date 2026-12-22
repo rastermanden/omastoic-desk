@@ -3,7 +3,7 @@
 **Gate Rule:** `paid_checkout_enabled` MUST remain `false` until Martin completes and signs off every item below on physical Rev A hardware.
 
 ## 1. Power & Battery Safety
-- [ ] **JST-PH Polarity Check:** Confirm Pin 1 = `+BATT` (red) and Pin 2 = `GND` (black) on `J2` before plugging in the protected 2500 mAh LiPo cell (UN38.3 / IEC 62133 certified).
+- [ ] **PH 2.0 mm Battery Connector Polarity Check:** Confirm Pin 1 = `+BATT` (red) and Pin 2 = `GND` (black) on `J2` (`XY-S2B-PH-SM4-TB`) before plugging in the protected 2500 mAh LiPo cell (UN38.3 / IEC 62133 certified). Confirm the PH plug seats fully and the SMT joints wet on both signal pads and the two mounting tabs.
 - [ ] **3.3 V Buck-Boost Regulation:** Measure `+3V3` at `TP5` across `3.0 V - 4.2 V` battery voltage (`TPS63802` target: `3.28-3.33 V`, ripple < 30 mV).
 - [ ] **USB-C Charging & Thermal:** Plug in USB-C (5 V), verify `BQ25185DLHR` charges cleanly and terminates at 4.20 V with zero hot spots (> 45 C).
 - [ ] **Ship Mode Verification:** Verify `BQ25185DLHR` battery-only quiescent current (< 500 nA) and clean power-path switchover on USB-C plug-in.
@@ -16,7 +16,7 @@
 
 ## 3. Controls, RTC & Browser `/setup`
 - [ ] **Daily RTC Wake:** Verify `RV-8263-C7` wakes the MCU on `GPIO4` at the configured hour with clean daily alarm wake.
-- [ ] **Rear Flush Brass Button & Tap Wake:** Confirm short press advances quote, 3 s hold enters `/setup` USB-C mode, and optional `LIS2DH12` top-wood double-tap triggers cleanly without false desk-vibration wakes.
+- [ ] **Rear Flush Brass Button & Tap Wake:** Confirm short press advances quote, 3 s hold enters `/setup` USB-C mode, and optional `SC7A20H` top-wood double-tap triggers cleanly without false desk-vibration wakes. Probe `U6` I2C (`WHO_AM_I` `0x11` or `0x1F` at address `0x19` with `SDO` floating) and confirm `INT1` idles high and pulses/latches low on a double-tap.
 - [ ] **Browser `/setup` Round-Trip:** Test `/setup` in Chrome/Brave over USB-C: read status, change refresh hour + portrait style, upload a custom quote, verify NVS persistence across power cycle.
 - [ ] **Optional Wi-Fi OTA:** Confirm Wi-Fi stays 100% OFF by default; enable optional Wi-Fi OTA on `/setup`, verify HTTPS manifest check works and Wi-Fi powers completely OFF afterward.
 

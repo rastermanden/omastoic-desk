@@ -74,7 +74,9 @@ with BOM_PATH.open(newline="", encoding="utf-8") as f:
             errors.append(f"MPN/footprint mismatch ({refs}): {comment} vs {fp}")
         if "RV-8263-C7" in comment and "MicroCrystal_C7" not in fp:
             errors.append(f"MPN/footprint mismatch ({refs}): {comment} vs {fp}")
-        if "LIS2DH12" in comment and "LGA-12" not in fp:
+        if "SC7A20H" in comment and "LGA-12" not in fp:
+            errors.append(f"MPN/footprint mismatch ({refs}): {comment} vs {fp}")
+        if "XY-S2B-PH-SM4-TB" in comment and "S2B-PH-SM4-TB" not in fp:
             errors.append(f"MPN/footprint mismatch ({refs}): {comment} vs {fp}")
 
 cpl_refs = set()

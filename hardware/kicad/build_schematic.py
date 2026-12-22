@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate KiCad 9 schematic (omastoic_desk.kicad_sch) and project file (omastoic_desk.kicad_pro)
-for OmaStoic Desk Rev A (4-layer ESP32-C6-MINI-1-N4 + BQ25185 + TPS63802 + RV-8263-C7 + TPS22918 + GDEY0426T82 EPD + LIS2DH12).
+for OmaStoic Desk Rev A (4-layer ESP32-C6-MINI-1-N4 + BQ25185 + TPS63802 + RV-8263-C7 + TPS22918 + GDEY0426T82 EPD + SC7A20H).
 Passes kicad-cli sch erc --exit-code-violations with 0 errors.
 """
 import json
@@ -135,10 +135,12 @@ reg("OmaStoic:TPS22918", *make_custom_sym("OmaStoic:TPS22918", "U", [
     ("4", "CT", "passive", "R"), ("5", "QOD", "passive", "R"), ("6", "VOUT", "passive", "R"),
 ], w=15.24, h=12.7))
 
-reg("OmaStoic:LIS2DH12", *make_custom_sym("OmaStoic:LIS2DH12", "U", [
-    ("1", "SCL", "passive", "L"), ("4", "SDA", "passive", "L"), ("2", "CS", "passive", "L"), ("3", "SDO", "passive", "L"),
-    ("9", "VDD", "passive", "R"), ("10", "VDDIO", "passive", "R"), ("5", "GND", "passive", "R"), ("12", "INT1", "passive", "R"),
-], w=17.78, h=15.24))
+reg("OmaStoic:SC7A20H", *make_custom_sym("OmaStoic:SC7A20H", "U", [
+    ("12", "SCL", "passive", "L"), ("2", "SDA", "passive", "L"), ("10", "CS", "passive", "L"), ("1", "SDO", "passive", "L"),
+    ("5", "INT1", "passive", "L"), ("6", "INT2", "passive", "L"),
+    ("7", "VDD", "passive", "R"), ("3", "VDDIO", "passive", "R"), ("4", "NC_GND", "passive", "R"),
+    ("8", "GNDIO", "passive", "R"), ("9", "GND", "passive", "R"), ("11", "NC", "passive", "R"),
+], w=17.78, h=20.32))
 
 reg("OmaStoic:FPC24_EPD", *make_custom_sym("OmaStoic:FPC24_EPD", "J", [
     ("2", "GDR", "passive", "L"), ("3", "RESE", "passive", "L"), ("5", "VSH2", "passive", "L"), ("8", "BS1", "passive", "L"),
@@ -232,7 +234,7 @@ place("OmaStoic:BQ25185", "U2", "BQ25185DLHR", "Package_DFN_QFN:Texas_DLH0010A_W
 })
 place("OmaStoic:R", "R18", "1k", "Resistor_SMD:R_0603_1608Metric", "C21190", 80.0, 102.0, {"1": "CHG_ISET", "2": "GND"})
 place("OmaStoic:R", "R19", "18k", "Resistor_SMD:R_0603_1608Metric", "C25810", 80.0, 90.0, {"1": "CHG_VSET", "2": "GND"})
-place("OmaStoic:JST_PH_2P", "J2", "S2B-PH-SM4-TB", "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "C295747", 40.0, 145.0, {
+place("OmaStoic:JST_PH_2P", "J2", "XY-S2B-PH-SM4-TB", "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "C54582899", 40.0, 145.0, {
     "1": "+BATT", "2": "GND"
 })
 place("OmaStoic:R", "R4", "10k", "Resistor_SMD:R_0603_1608Metric", "C25804", 80.0, 115.0, {"1": "CHG_TS", "2": "GND"})
@@ -265,8 +267,9 @@ place("OmaStoic:RV8263", "U4", "RV-8263-C7", "Package_SON:MicroCrystal_C7_SON-8_
 place("OmaStoic:R", "R9", "100k", "Resistor_SMD:R_0603_1608Metric", "C25803", 150.0, 180.0, {"1": "+3V3", "2": "RTC_INT"})
 place("OmaStoic:C", "C10", "100nF", "Capacitor_SMD:C_0603_1608Metric", "C14663", 150.0, 192.0, {"1": "+3V3", "2": "GND"})
 
-place("OmaStoic:LIS2DH12", "U6", "LIS2DH12TR", "Package_LGA:LGA-12_2x2mm_P0.5mm", "C110926", 195.0, 155.0, {
-    "1": "I2C_SCL", "4": "I2C_SDA", "2": "+3V3", "3": "GND", "9": "+3V3", "10": "+3V3", "5": "GND", "12": "ACC_INT1"
+place("OmaStoic:SC7A20H", "U6", "SC7A20HTR", "Package_LGA:LGA-12_2x2mm_P0.5mm", "C19274408", 195.0, 155.0, {
+    "12": "I2C_SCL", "2": "I2C_SDA", "10": "+3V3", "1": None, "5": "ACC_INT1", "6": None,
+    "7": "+3V3", "3": "+3V3", "4": "GND", "8": "GND", "9": "GND", "11": None
 })
 place("OmaStoic:C", "C19", "100nF", "Capacitor_SMD:C_0603_1608Metric", "C14663", 195.0, 180.0, {"1": "+3V3", "2": "GND"})
 
