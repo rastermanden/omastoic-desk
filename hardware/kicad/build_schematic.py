@@ -267,11 +267,12 @@ place("OmaStoic:RV8263", "U4", "RV-8263-C7", "Package_SON:MicroCrystal_C7_SON-8_
 place("OmaStoic:R", "R9", "100k", "Resistor_SMD:R_0603_1608Metric", "C25803", 150.0, 180.0, {"1": "+3V3", "2": "RTC_INT"})
 place("OmaStoic:C", "C10", "100nF", "Capacitor_SMD:C_0603_1608Metric", "C14663", 150.0, 192.0, {"1": "+3V3", "2": "GND"})
 
-place("OmaStoic:SC7A20H", "U6", "SC7A20HTR", "Package_LGA:LGA-12_2x2mm_P0.5mm", "C19274408", 195.0, 155.0, {
+place("OmaStoic:SC7A20H", "U6", "SC7A20HTR", "OmaStoic:SC7A20H_LGA-12_2x2mm_P0.50mm", "C19274408", 195.0, 155.0, {
     "12": "I2C_SCL", "2": "I2C_SDA", "10": "+3V3", "1": None, "5": "ACC_INT1", "6": None,
     "7": "+3V3", "3": "+3V3", "4": "GND", "8": "GND", "9": "GND", "11": None
 })
 place("OmaStoic:C", "C19", "100nF", "Capacitor_SMD:C_0603_1608Metric", "C14663", 195.0, 180.0, {"1": "+3V3", "2": "GND"})
+place("OmaStoic:C", "C23", "100nF", "Capacitor_SMD:C_0603_1608Metric", "C14663", 220.0, 180.0, {"1": "+3V3", "2": "GND"})
 
 place("OmaStoic:SW_Push", "SW1", "TS-1187A-B-A-B", "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A", "C318884", 195.0, 195.0, {"1": "BTN_USER", "2": "GND"})
 place("OmaStoic:R", "R13", "100k", "Resistor_SMD:R_0603_1608Metric", "C25803", 225.0, 195.0, {"1": "+3V3", "2": "BTN_USER"})

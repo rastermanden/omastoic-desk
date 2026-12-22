@@ -100,6 +100,8 @@ void setup() {
   uint64_t wakeMask = (1ULL << PIN_BTN_USER) | (1ULL << PIN_RTC_INT);
   if (cfg.tapWakeEnabled && accel.begin() && accel.configureDoubleTapWake()) {
     wakeMask |= (1ULL << PIN_ACC_INT1);
+  } else {
+    accel.powerDown(); // CTRL1=0x00 when tap-wake is off
   }
   // ESP32-C6 deep-sleep GPIO wake uses the HP peripheral-powerdown helper.
   esp_sleep_enable_gpio_wakeup_on_hp_periph_powerdown(wakeMask, ESP_GPIO_WAKEUP_GPIO_LOW);

@@ -281,10 +281,12 @@ place_fp("Package_SON.pretty", "MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm", "U4", "
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R9", "100k", 90.0, 110.5, 0, pin_nets={"1": "+3V3", "2": "RTC_INT"})
 place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C10", "100nF", 90.0, 117.5, 0, pin_nets={"1": "+3V3", "2": "GND"})
 
-place_fp("Package_LGA.pretty", "LGA-12_2x2mm_P0.5mm", "U6", "SC7A20HTR",
+place_fp("OmaStoic.pretty", "SC7A20H_LGA-12_2x2mm_P0.50mm", "U6", "SC7A20HTR",
          96.0, 105.5, rot_deg=0,
          pin_nets={"1": None, "2": "I2C_SDA", "3": "+3V3", "4": "GND", "5": "ACC_INT1", "7": "+3V3", "8": "GND", "9": "GND", "10": "+3V3", "12": "I2C_SCL"})
-place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C19", "100nF", 96.0, 101.8, 0, pin_nets={"1": "+3V3", "2": "GND"})
+# C19 at pin 3 VDDIO (above-left), C23 at pin 7 VDD (right). Direct left/right seats collide with U4/U6 courtyards.
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C19", "100nF", 94.10, 108.20, 0, pin_nets={"1": "+3V3", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C23", "100nF", 99.45, 106.25, 0, pin_nets={"1": "+3V3", "2": "GND"})
 
 place_fp("Package_TO_SOT_SMD.pretty", "SOT-23", "Q2", "AO3401A", 121.0, 112.0, 0, pin_nets={"1": "BAT_SENSE_EN", "2": "+BATT", "3": "BAT_DIV_TOP"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R14", "100k", 121.0, 115.5, 0, pin_nets={"1": "BAT_DIV_TOP", "2": "BAT_ADC"})
@@ -596,7 +598,7 @@ for p1, p2 in [((80.4, 91.6), (76.2, 91.6)), ((76.2, 91.6), (75.35, 92.5))]:
     add_track(p1, p2, "+BATT", pcbnew.F_Cu, width=0.18)
     mark_seg(p1, p2, 0, net_id_map["+BATT"], r=0.33)
 # 9. U6 Pad 10 (CS/+3V3) -> Pad 7 (VDD/+3V3) around the right side, clear of GND pads 8/9
-for p1, p2 in [((96.7625, 104.75), (97.45, 104.75)), ((97.45, 104.75), (97.45, 106.25)), ((97.45, 106.25), (96.7625, 106.25))]:
+for p1, p2 in [((96.975, 104.75), (97.70, 104.75)), ((97.70, 104.75), (97.70, 106.25)), ((97.70, 106.25), (96.975, 106.25))]:
     add_track(p1, p2, "+3V3", pcbnew.F_Cu, width=0.14)
     mark_seg(p1, p2, 0, net_id_map["+3V3"], r=0.28)
 

@@ -8,6 +8,7 @@ class SC7A20H {
 public:
   bool begin();
   bool configureDoubleTapWake();
+  bool powerDown();
   uint8_t whoAmI() const { return whoAmI_; }
   uint8_t address() const { return addr_; }
 
