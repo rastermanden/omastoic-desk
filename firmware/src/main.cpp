@@ -8,11 +8,13 @@
 #include "quotes_data.h"
 #include "config_ota.h"
 #include "editions.h"
+#include "sc7a20h.h"
 
 static SSD1677Display epd;
 static RV3028RTC rtc;
 static BQ25180PMIC pmic;
 static ConfigAndOTA cfgOta;
+static SC7A20H accel;
 static uint8_t framebuffer[SSD1677Display::FB_2BPP_BYTES];
 
 static float readBatteryVoltage() {
@@ -44,6 +46,7 @@ void setup() {
   cfgOta.load(cfg);
 
   pinMode(PIN_BTN_USER, INPUT_PULLUP);
+  pinMode(PIN_ACC_INT1, INPUT);
   bool heldForSetup = false;
   if (digitalRead(PIN_BTN_USER) == LOW) {
     uint32_t t0 = millis();
@@ -93,10 +96,15 @@ void setup() {
 
   (void)readBatteryVoltage();
 
-  // Configure GPIO deep-sleep wakeup (RTC INT, rear brass button, optional LIS2DH12 tap)
+  // Configure GPIO deep-sleep wakeup (RTC INT, rear brass button, optional SC7A20H tap)
   uint64_t wakeMask = (1ULL << PIN_BTN_USER) | (1ULL << PIN_RTC_INT);
-  if (cfg.tapWakeEnabled) wakeMask |= (1ULL << PIN_ACC_INT1);
-  esp_deep_sleep_enable_gpio_wakeup(wakeMask, ESP_GPIO_WAKEUP_GPIO_LOW);
+  if (cfg.tapWakeEnabled && accel.begin() && accel.configureDoubleTapWake()) {
+    wakeMask |= (1ULL << PIN_ACC_INT1);
+  } else {
+    accel.powerDown(); // CTRL1=0x00 when tap-wake is off
+  }
+  // ESP32-C6 deep-sleep GPIO wake uses the HP peripheral-powerdown helper.
+  esp_sleep_enable_gpio_wakeup_on_hp_periph_powerdown(wakeMask, ESP_GPIO_WAKEUP_GPIO_LOW);
   esp_deep_sleep_start(); // Whole-board target: ~38 uA
 }
 

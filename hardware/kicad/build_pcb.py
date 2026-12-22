@@ -252,7 +252,7 @@ place_fp("Button_Switch_SMD.pretty", "SW_Push_1P1T_XKB_TS-1187A", "SW1", "TS-118
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R13", "100k", 114.5, 109.5, 0, pin_nets={"1": "+3V3", "2": "BTN_USER"})
 
 # Left Power Zone (all Y >= 86.0)
-place_fp("Connector_JST.pretty", "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "J2", "S2B-PH-SM4-TB",
+place_fp("Connector_JST.pretty", "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "J2", "XY-S2B-PH-SM4-TB",
          72.5, 93.5, rot_deg=270, pin_nets={"1": "+BATT", "2": "GND"})
 place_fp("Package_DFN_QFN.pretty", "Texas_DLH0010A_WSON-10-1EP_2.2x2mm_P0.4mm_EP0.9x1.5mm", "U2", "BQ25185DLHR",
          81.5, 92.0, rot_deg=0,
@@ -274,17 +274,19 @@ place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C9", "100nF", 84.5, 111.0
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R5", "100k", 84.5, 114.5, 0, pin_nets={"1": "+3V3", "2": "BB_FB"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R6", "18k", 84.5, 117.5, 0, pin_nets={"1": "BB_FB", "2": "GND"})
 
-# RTC RV-8263-C7 + LIS2DH12 + Switched Battery ADC1
+# RTC RV-8263-C7 + SC7A20H + Switched Battery ADC1
 place_fp("Package_SON.pretty", "MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm", "U4", "RV-8263-C7",
          90.0, 105.5, rot_deg=0,
          pin_nets={"2": "GND", "3": "GND", "4": "RTC_INT", "5": "+3V3", "7": "I2C_SCL", "8": "I2C_SDA"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R9", "100k", 90.0, 110.5, 0, pin_nets={"1": "+3V3", "2": "RTC_INT"})
 place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C10", "100nF", 90.0, 117.5, 0, pin_nets={"1": "+3V3", "2": "GND"})
 
-place_fp("Package_LGA.pretty", "LGA-12_2x2mm_P0.5mm", "U6", "LIS2DH12TR",
+place_fp("OmaStoic.pretty", "SC7A20H_LGA-12_2x2mm_P0.50mm", "U6", "SC7A20HTR",
          96.0, 105.5, rot_deg=0,
-         pin_nets={"1": "I2C_SCL", "2": "+3V3", "3": "GND", "4": "I2C_SDA", "5": "GND", "6": "GND", "7": "GND", "8": "GND", "9": "+3V3", "10": "+3V3", "12": "ACC_INT1"})
-place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C19", "100nF", 96.0, 101.8, 0, pin_nets={"1": "+3V3", "2": "GND"})
+         pin_nets={"1": None, "2": "I2C_SDA", "3": "+3V3", "4": "GND", "5": "ACC_INT1", "7": "+3V3", "8": "GND", "9": "GND", "10": "+3V3", "12": "I2C_SCL"})
+# C19 at pin 3 VDDIO (above-left), C23 at pin 7 VDD (right). Direct left/right seats collide with U4/U6 courtyards.
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C19", "100nF", 94.10, 108.20, 180, pin_nets={"1": "+3V3", "2": "GND"})
+place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C23", "100nF", 99.45, 106.25, 0, pin_nets={"1": "+3V3", "2": "GND"})
 
 place_fp("Package_TO_SOT_SMD.pretty", "SOT-23", "Q2", "AO3401A", 121.0, 112.0, 0, pin_nets={"1": "BAT_SENSE_EN", "2": "+BATT", "3": "BAT_DIV_TOP"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R14", "100k", 121.0, 115.5, 0, pin_nets={"1": "BAT_DIV_TOP", "2": "BAT_ADC"})
@@ -595,8 +597,17 @@ mark_seg((75.2, 103.85), (72.5, 103.85), 0, net_id_map["BB_L1"], r=0.35)
 for p1, p2 in [((80.4, 91.6), (76.2, 91.6)), ((76.2, 91.6), (75.35, 92.5))]:
     add_track(p1, p2, "+BATT", pcbnew.F_Cu, width=0.18)
     mark_seg(p1, p2, 0, net_id_map["+BATT"], r=0.33)
-# 9. U6 Pad 9 <-> Pad 10 (+3V3) tie on F.Cu
-add_track((96.7625, 104.75), (96.7625, 105.25), "+3V3", pcbnew.F_Cu, width=0.14)
+# 9. U6 Pad 10 (CS/+3V3) -> Pad 7 (VDD/+3V3) around the right side, clear of GND pads 8/9
+for p1, p2 in [((96.975, 104.75), (97.70, 104.75)), ((97.70, 104.75), (97.70, 106.25)), ((97.70, 106.25), (96.975, 106.25))]:
+    add_track(p1, p2, "+3V3", pcbnew.F_Cu, width=0.14)
+    mark_seg(p1, p2, 0, net_id_map["+3V3"], r=0.28)
+# 10. C19 +3V3 (rot 180, pad toward U6) -> U6 pin 3, left of the LGA pads; GND via beside C19 GND pad
+for p1, p2 in [((94.875, 108.20), (94.40, 108.20)), ((94.40, 108.20), (94.40, 105.75)), ((94.40, 105.75), (95.025, 105.75))]:
+    add_track(p1, p2, "+3V3", pcbnew.F_Cu, width=0.14)
+    mark_seg(p1, p2, 0, net_id_map["+3V3"], r=0.28)
+add_track((93.325, 108.20), (93.325, 109.05), "GND", pcbnew.F_Cu, width=0.14)
+mark_seg((93.325, 108.20), (93.325, 109.05), 0, net_id_map["GND"], r=0.28)
+add_via(93.325, 109.05, "GND")
 
 failed_nets = []
 priority_first = [
