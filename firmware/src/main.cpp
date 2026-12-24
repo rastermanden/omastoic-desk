@@ -3,18 +3,21 @@
 #include <esp_sleep.h>
 #include "pins.h"
 #include "ssd1677_epd.h"
-#include "rv3028_rtc.h"
+#include "rv8263_rtc.h"
 #include "bq25180_pmic.h"
 #include "quotes_data.h"
+#include "quotes_store.h"
+#include "museum_card.h"
 #include "config_ota.h"
 #include "editions.h"
 #include "sc7a20h.h"
 
 static SSD1677Display epd;
-static RV3028RTC rtc;
+static RV8263RTC rtc;
 static BQ25180PMIC pmic;
 static ConfigAndOTA cfgOta;
 static SC7A20H accel;
+static QuotesStore quotes;
 static uint8_t framebuffer[SSD1677Display::FB_2BPP_BYTES];
 
 static float readBatteryVoltage() {
@@ -26,14 +29,9 @@ static float readBatteryVoltage() {
   return (mv * 2.0f) / 1000.0f;
 }
 
-static void renderMuseumCard(const StoicQuote& q, PortraitStyle style) {
-  // Fill 4-gray framebuffer with matte paper white (0b11)
-  memset(framebuffer, 0xFF, sizeof(framebuffer));
-  // Left column (X=40..310): Braille or 4-Gray Etching portrait + Museum label (author & dates)
-  // Right column (X=360..760): Wrapped serif passage + exact citation
-  // (Full bitmap glyph & braille renderer links to SPIFFS /fonts & /art assets.)
-  (void)q;
-  (void)style;
+static MuseumPortraitStyle toMuseumStyle(PortraitStyle style) {
+  return (style == PortraitStyle::FINE_ETCHING_4GRAY) ? MuseumPortraitStyle::FINE_ETCHING_4GRAY
+                                                      : MuseumPortraitStyle::CLASSIC_BRAILLE;
 }
 
 void setup() {
@@ -44,6 +42,13 @@ void setup() {
 
   DeviceConfig cfg;
   cfgOta.load(cfg);
+  quotes.begin();
+  cfgOta.attachQuotes(&quotes);
+
+  // Release a latched RV-8263-C7 alarm so INT/GPIO4 returns HIGH before the next sleep.
+  if (rtc.begin()) {
+    rtc.clearAlarmFlag();
+  }
 
   pinMode(PIN_BTN_USER, INPUT_PULLUP);
   pinMode(PIN_ACC_INT1, INPUT);
@@ -62,6 +67,7 @@ void setup() {
   epd.powerOn();
   epd.init4Gray();
 
+  StoicQuote q{};
 #if OMASTOIC_HAS_CUSTOM_EDITION
   // Custom edition cold-boot splash (#001 or #002), then immediate transition to curated Stoic corpus
   if (isColdBoot) {
@@ -70,19 +76,27 @@ void setup() {
     delay(2500);
     cfg.quoteIndex = 0; // Start on signature edition quote out of the box (zero setup required)
   } else {
-    cfg.quoteIndex = (cfg.quoteIndex + 1) % EDITION_QUOTE_COUNT;
+    const size_t editionTotal = EDITION_QUOTE_COUNT + quotes.customCount();
+    cfg.quoteIndex = (cfg.quoteIndex + 1) % editionTotal;
   }
   cfgOta.save(cfg);
-  const StoicQuote& q = EDITION_QUOTES[cfg.quoteIndex % EDITION_QUOTE_COUNT];
+  if (cfg.quoteIndex < EDITION_QUOTE_COUNT) {
+    q = EDITION_QUOTES[cfg.quoteIndex];
+  } else {
+    quotes.get(quotes.count() - quotes.customCount() + (cfg.quoteIndex - EDITION_QUOTE_COUNT), q);
+  }
 #else
-  (void)isColdBoot;
-  // Standard generic open-source build: advance daily quote on 4.26" 219 PPI 4-gray E-Ink
-  cfg.quoteIndex = (cfg.quoteIndex + 1) % BUNDLED_QUOTE_COUNT;
+  const size_t total = quotes.count() ? quotes.count() : 1;
+  if (isColdBoot) {
+    cfg.quoteIndex = 0;
+  } else {
+    cfg.quoteIndex = (cfg.quoteIndex + 1) % total;
+  }
   cfgOta.save(cfg);
-  const StoicQuote& q = BUNDLED_QUOTES[cfg.quoteIndex];
+  quotes.get(cfg.quoteIndex, q);
 #endif
 
-  renderMuseumCard(q, cfg.portraitStyle);
+  renderMuseumCard(framebuffer, SSD1677Display::WIDTH, SSD1677Display::HEIGHT, q, toMuseumStyle(cfg.portraitStyle));
   epd.display4Gray(framebuffer);
   epd.deepSleepAndCutRail(); // Cuts +3V3_EPD via TPS22918
 
@@ -92,6 +106,7 @@ void setup() {
   // Schedule next daily wake on RV-8263-C7 (190 nA)
   if (rtc.begin()) {
     rtc.setDailyAlarm(cfg.refreshHour, 0);
+    rtc.clearAlarmFlag();
   }
 
   (void)readBatteryVoltage();

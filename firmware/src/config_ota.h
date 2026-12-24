@@ -1,5 +1,6 @@
 #pragma once
 #include <Arduino.h>
+#include "quotes_store.h"
 
 enum class PortraitStyle : uint8_t {
   CLASSIC_BRAILLE = 0,
@@ -21,8 +22,12 @@ struct DeviceConfig {
 // and performs optional HTTPS OTA updates ONLY when wifiOtaEnabled == true.
 class ConfigAndOTA {
 public:
+  void attachQuotes(QuotesStore* store) { quotes_ = store; }
   void load(DeviceConfig& cfg);
   void save(const DeviceConfig& cfg);
   void handleWebSerialSession(DeviceConfig& cfg, uint32_t windowMs = 60000);
   bool checkHttpsOtaIfEnabled(const DeviceConfig& cfg);
+
+private:
+  QuotesStore* quotes_ = nullptr;
 };

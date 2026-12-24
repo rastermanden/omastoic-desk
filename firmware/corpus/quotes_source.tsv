@@ -1,0 +1,96 @@
+# omastoic quote book — author-slug <TAB> citation <TAB> text
+# All 79 entries retained; editions, source passages and editorial notes are in
+# docs/quote-sources.json and CREDITS.md. Internal omissions are marked … .
+# Terminal punctuation/quotation marks and line breaks are normalized; words
+# follow the credited public-domain translation, not internet paraphrases.
+
+marcus	Meditations II.5	And thou wilt give thyself relief, if thou doest every act of thy life as if it were the last …
+marcus	Meditations IV.17	Do not act as if thou wert going to live ten thousand years. Death hangs over thee. While thou livest, while it is in thy power, be good.
+marcus	Meditations IV.3	Men seek retreats for themselves, houses in the country, sea-shores, and mountains … it is in thy power whenever thou shalt choose to retire into thyself.
+marcus	Meditations IV.7	Take away thy opinion, and then there is taken away the complaint, “I have been harmed.” Take away the complaint, “I have been harmed,” and the harm is taken away.
+marcus	Meditations IV.24	Occupy thyself with few things, says the philosopher, if thou wouldst be tranquil.
+marcus	Meditations V.16	Such as are thy habitual thoughts, such also will be the character of thy mind; for the soul is dyed by the thoughts.
+marcus	Meditations V.20	That which is a hindrance is made a furtherance to an act; and that which is an obstacle on the road helps us on this road.
+marcus	Meditations VI.6	The best way of avenging thyself is not to become like the wrong doer.
+marcus	Meditations VII.59	Look within. Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.
+marcus	Meditations VIII.47	If thou art pained by any external thing, it is not this thing that disturbs thee, but thy own judgement about it. And it is in thy power to wipe out this judgement now.
+marcus	Meditations IX.6	Thy present opinion founded on understanding, and thy present conduct directed to social good, and thy present disposition of contentment with everything which happens — that is enough.
+marcus	Meditations X.16	No longer talk at all about the kind of man that a good man ought to be, but be such.
+marcus	Meditations XII.17	If it is not right, do not do it: if it is not true, do not say it.
+marcus	Meditations VI.2	Let it make no difference to thee whether thou art cold or warm, if thou art doing thy duty …
+marcus	Meditations III.10	Every man lives only this present time, which is an indivisible point, and … all the rest of his life is either past or it is uncertain.
+marcus	Meditations VIII.36	Do not disturb thyself by thinking of the whole of thy life. Let not thy thoughts at once embrace all the various troubles which thou mayest expect to befall thee.
+marcus	Meditations II.1	Begin the morning by saying to thyself, I shall meet with the busy-body, the ungrateful, arrogant, deceitful, envious, unsocial. All these things happen to them by reason of their ignorance of what is good and evil.
+marcus	Meditations VII.22	It is peculiar to man to love even those who do wrong.
+
+seneca	Letters 13.4	There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.
+seneca	Letters 2.6	It is not the man who has too little, but the man who craves more, that is poor.
+seneca	Letters 1.3	Nothing, Lucilius, is ours, except time.
+seneca	Letters 71.3	When a man does not know what harbour he is making for, no wind is the right wind.
+seneca	Letters 76.3	As long as you live, keep learning how to live.
+seneca	Letters 47.11	Treat your inferiors as you would be treated by your betters.
+seneca	Letters 101.7	Therefore, let us so order our minds as if we had come to the very end. Let us postpone nothing.
+seneca	Letters 12.8	Hence, every day ought to be regulated as if it closed the series, as if it rounded out and completed our existence.
+seneca	Letters 13.10	It is likely that some troubles will befall us; but it is not a present fact. How often has the unexpected happened! How often has the expected never come to pass!
+seneca	Letters 18.5	Set aside a certain number of days, during which you shall be content with the scantiest and cheapest fare, with coarse and rough dress, saying to yourself the while: “Is this the condition that I feared?”
+seneca	Letters 3.4	It is equally faulty to trust everyone and to trust no one.
+seneca	On Anger II.29	The greatest remedy for anger is delay.
+seneca	On the Shortness of Life 1.3	We do not have a very short time assigned to us, but we lose a great deal of it.
+seneca	On the Shortness of Life 7.8	Every man hurries through his life, and suffers from a yearning for the future, and a weariness of the present.
+seneca	On Providence 5.10	Fire tries gold, misfortune tries brave men.
+seneca	On Providence 2.9	Behold a sight worthy to be viewed by a god interested in his own work, behold a pair worthy of a god, a brave man matched with evil fortune …
+seneca	Letters 123.16	No man is good by chance. Virtue is something which must be learned.
+seneca	Letters 14.11	One must therefore take refuge in philosophy; this pursuit, not only in the eyes of good men, but also in the eyes of those who are even moderately bad, is a sort of protecting emblem.
+
+epictetus	Enchiridion 1	Of things some are in our power, and others are not.
+epictetus	Enchiridion 5	Men are disturbed not by the things which happen, but by the opinions about the things.
+epictetus	Enchiridion 8	Seek not that the things which happen should happen as you wish; but wish the things which happen to be as they are, and you will have a tranquil flow of life.
+epictetus	Enchiridion 11	Never say about anything, I have lost it, but say I have restored it.
+epictetus	Enchiridion 15	Remember that in life you ought to behave as at a banquet … Suppose that it passes by you, do not detain it.
+epictetus	Enchiridion 17	Remember that thou art an actor in a play, of such a kind as the teacher (author) may choose … For this is your duty, to act well the part that is given to you; but to select the part, belongs to another.
+epictetus	Enchiridion 20	It is not he who reviles you or strikes you who insults you, but it is your opinion about these things as being insulting.
+epictetus	Enchiridion 33	And let silence be the general rule, or let only what is necessary be said, and in few words.
+epictetus	Enchiridion 43	Everything has two handles, the one by which it may be borne, the other by which it may not.
+epictetus	Enchiridion 46	On no occasion call yourself a philosopher … For even sheep do not vomit up their grass and show to the shepherds how much they have eaten …
+epictetus	Enchiridion 48	The condition and characteristic of a philosopher is this: he expects all advantage and all harm from himself.
+epictetus	Enchiridion 50	Whatever things (rules) are proposed to you (for the conduct of life) abide by them, as if they were laws, as if you would be guilty of impiety if you transgressed any of them.
+epictetus	Discourses I.1	I must die. Must I then die lamenting? I must be put in chains. Must I then also lament? I must go into exile. Does any man then hinder me from going with smiles and cheerfulness and contentment?
+epictetus	Discourses I.24	It is circumstances (difficulties) which show what men are.
+epictetus	Enchiridion 21	Let death and exile, and every other thing which appears dreadful, be daily before your eyes, but most of all death; and you will never think of anything mean nor will you desire anything extravagantly.
+epictetus	Discourses I.1	You may fetter my leg, but my will not even Zeus himself can overpower.
+epictetus	Discourses IV.1	He is free who lives as he wishes to live, who is neither subject to compulsion nor to hindrance nor to force …
+epictetus	Fragments XXV (Long)	It is not poverty which produces sorrow, but desire; nor does wealth release from fear, but reason …
+
+zeno	Diogenes Laertius VII.23	We have two ears and only one mouth, that we may hear more and speak less.
+zeno	Diogenes Laertius VII.26	Better to trip with the feet, than with the tongue.
+zeno	Diogenes Laertius VII.26	Goodness was attained by little and little, but was not itself a small thing.
+zeno	Diogenes Laertius VII.87	The chief good was confessedly to live according to nature; which is to live according to virtue, for nature leads us to this point.
+
+cleanthes	In Epictetus, Enchiridion 53	Lead me, O Zeus, and thou O Destiny, the way that I am bid by you to go: to follow I am ready. If I choose not, I make myself a wretch, and still must follow.
+seneca	Letters 107.11 (after Cleanthes)	Aye, the willing soul Fate leads, but the unwilling drags along.
+cleanthes	Diogenes Laertius VII.174	When I perceive myself to be in good health in every respect, and to be able to recite and read, I am content to remain.
+
+chrysippus	Diogenes Laertius VII.87	To live according to virtue is the same thing as living according to one's experience of those things which happen by nature.
+chrysippus	Diogenes Laertius VII.182	If I had attended to the multitude I should not have been a philosopher.
+chrysippus	Plutarch, Stoic Contradictions 34	For no particular thing, not even the least, can be otherwise than according to common Nature and its reason.
+
+marcus	Meditations VII.71	It is a ridiculous thing for a man not to fly from his own badness, which is indeed possible, but to fly from other men's badness, which is impossible.
+marcus	Meditations VII.34	Consider that as the heaps of sand piled on one another hide the former sands, so in life the events which go before are soon covered by those which come after.
+marcus	Meditations VII.15	Whatever any one does or says, I must be good; just as if the gold, or the emerald, or the purple were always saying this. Whatever any one does or says, I must be emerald and keep my colour.
+marcus	Meditations VII.8	Let not future things disturb thee, for thou wilt come to them, if it shall be necessary, having with thee the same reason which now thou usest for present things.
+marcus	Meditations V.2	How easy it is to repel and to wipe away every impression which is troublesome or unsuitable, and immediately to be in all tranquility.
+marcus	Meditations IV.37	Thou wilt soon die, and thou art not yet simple, not free from perturbations, nor without suspicion of being hurt by external things, nor kindly disposed towards all …
+marcus	Meditations VI.54	That which is not good for the swarm, neither is it good for the bee.
+seneca	Letters 5.5	Philosophy calls for plain living, but not for penance; and we may perfectly well be plain and neat at the same time.
+seneca	Letters 5.9	Beasts avoid the dangers which they see, and when they have escaped them are free from care; but we men torment ourselves over that which is to come as well as over that which is past.
+seneca	Letters 24.19	We do not suddenly fall on death, but advance towards it by slight degrees; we die every day.
+seneca	Letters 28.1	You need a change of soul rather than a change of climate.
+epictetus	Enchiridion 6	Be not elated at any advantage (excellence) which belongs to another.
+epictetus	Enchiridion 14	Whoever then wishes to be free let him neither wish for anything nor avoid anything which depends on others: if he does not observe this rule, he must be a slave.
+epictetus	Enchiridion 23	If it should ever happen to you to be turned to externals in order to please some person, you must know that you have lost your purpose in life.
+epictetus	Enchiridion 42	When any person treats you ill or speaks ill of you, remember that he does this or says this because he thinks that it is his duty … say on each occasion, It seemed so to him.
+marcus	Meditations III.4	Do not waste the remainder of thy life in thoughts about others, when thou dost not refer thy thoughts to some object of common utility.
+marcus	Meditations IV.49	Be like the promontory against which the waves continually break, but it stands firm and tames the fury of the water around it.
+seneca	Letters 7.8	Associate with those who will make a better man of you. Welcome those whom you yourself can improve. The process is mutual; for men learn while they teach.
+seneca	Letters 20.1	Test your progress, not by mere speech or writings, but by stoutness of heart and decrease of desire. Prove your words by your deeds.
+epictetus	Discourses I.15	Nothing great … is produced suddenly, since not even the grape or the fig is.

@@ -8,5 +8,7 @@ hardware/kicad/*-backups/
 hardware/kicad/*.kicad_prl
 hardware/kicad/fp-info-cache
 firmware/.pio/
+firmware/host/build/
+firmware/host/*.ppm
 node_modules/
 .wrangler/
