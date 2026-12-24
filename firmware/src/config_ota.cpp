@@ -35,6 +35,7 @@ void ConfigAndOTA::save(const DeviceConfig& cfg) {
 //   SET_PREFS <refreshHour> <portraitStyle:0|1> <tapWake:0|1>
 //   SET_WIFI_OTA <enabled:0|1> <ssid> <password>
 //   UPLOAD_QUOTE <author>|<dates>|<text>|<citation>
+//   CLEAR_QUOTES
 //   CHECK_OTA
 void ConfigAndOTA::handleWebSerialSession(DeviceConfig& cfg, uint32_t windowMs) {
   uint32_t t0 = millis();
@@ -48,11 +49,13 @@ void ConfigAndOTA::handleWebSerialSession(DeviceConfig& cfg, uint32_t windowMs) 
     t0 = millis(); // Extend session while user is configuring on /setup
 
     if (line == "GET_STATUS") {
-      Serial.printf("{\"fw\":\"%s\",\"refreshHour\":%u,\"portraitStyle\":%u,\"tapWake\":%s,\"wifiOtaEnabled\":%s,\"wifiConfigured\":%s}\n",
+      Serial.printf("{\"fw\":\"%s\",\"refreshHour\":%u,\"portraitStyle\":%u,\"tapWake\":%s,\"wifiOtaEnabled\":%s,\"wifiConfigured\":%s,\"quoteCount\":%u,\"customQuotes\":%u}\n",
                     OMASTOIC_FW_VERSION, cfg.refreshHour, (unsigned)cfg.portraitStyle,
                     cfg.tapWakeEnabled ? "true" : "false",
                     cfg.wifiOtaEnabled ? "true" : "false",
-                    cfg.wifiSsid.length() > 0 ? "true" : "false");
+                    cfg.wifiSsid.length() > 0 ? "true" : "false",
+                    quotes_ ? (unsigned)quotes_->count() : 0,
+                    quotes_ ? (unsigned)quotes_->customCount() : 0);
     } else if (line.startsWith("SET_PREFS ")) {
       int hr = 5, st = 0, tap = 1;
       if (sscanf(line.c_str() + 10, "%d %d %d", &hr, &st, &tap) == 3) {
@@ -75,6 +78,26 @@ void ConfigAndOTA::handleWebSerialSession(DeviceConfig& cfg, uint32_t windowMs) 
         }
         save(cfg);
         Serial.println("{\"ok\":true,\"saved\":\"wifi_ota\"}");
+      }
+    } else if (line == "CLEAR_QUOTES") {
+      bool ok = quotes_ && quotes_->clearCustom();
+      Serial.printf("{\"ok\":%s,\"saved\":\"clear_quotes\"}\n", ok ? "true" : "false");
+    } else if (line.startsWith("UPLOAD_QUOTE ")) {
+      String payload = line.substring(13);
+      payload.trim();
+      int p1 = payload.indexOf('|');
+      int p2 = (p1 >= 0) ? payload.indexOf('|', p1 + 1) : -1;
+      int p3 = (p2 >= 0) ? payload.indexOf('|', p2 + 1) : -1;
+      if (!quotes_ || p1 < 0 || p2 < 0 || p3 < 0) {
+        Serial.println("{\"ok\":false,\"error\":\"quote_format\"}");
+      } else {
+        String author = payload.substring(0, p1); author.trim();
+        String dates = payload.substring(p1 + 1, p2); dates.trim();
+        String text = payload.substring(p2 + 1, p3); text.trim();
+        String citation = payload.substring(p3 + 1); citation.trim();
+        bool ok = quotes_->addCustom(author.c_str(), dates.c_str(), text.c_str(), citation.c_str());
+        Serial.printf("{\"ok\":%s,\"saved\":\"quote\",\"customQuotes\":%u}\n",
+                      ok ? "true" : "false", (unsigned)quotes_->customCount());
       }
     } else if (line == "CHECK_OTA") {
       bool updated = checkHttpsOtaIfEnabled(cfg);

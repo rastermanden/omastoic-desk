@@ -13,6 +13,30 @@
     await writer.write(enc.encode(line + "\n"));
   }
 
+  async function startReader(readable) {
+    const reader = readable.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line) continue;
+          if (line.startsWith("{") && connStatus) {
+            connStatus.textContent = "Connected over USB-C. Device replied.";
+          }
+        }
+      }
+    } catch (_err) {
+      // Port closed by the browser or unplugged cable.
+    }
+  }
+
   document.getElementById("btn-connect")?.addEventListener("click", async () => {
     if (!("serial" in navigator)) {
       connStatus.textContent = "Browser USB-C connection requires Chrome, Edge, or Brave.";
@@ -22,6 +46,7 @@
       port = await navigator.serial.requestPort();
       await port.open({ baudRate: 115200 });
       writer = port.writable.getWriter();
+      startReader(port.readable);
       connStatus.textContent = "Connected over USB-C.";
       await sendLine("GET_STATUS");
     } catch (err) {
@@ -47,7 +72,20 @@
       const st = document.getElementById("portrait-style").value;
       const tap = document.getElementById("tap-wake").value;
       await sendLine("SET_PREFS " + hr + " " + st + " " + tap);
-      prefsStatus.textContent = "Preferences sent to your OmaStoic Desk.";
+
+      const pack = (document.getElementById("quote-pack")?.value || "")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+      if (pack.length) {
+        await sendLine("CLEAR_QUOTES");
+        for (const line of pack) {
+          await sendLine("UPLOAD_QUOTE " + line);
+        }
+        prefsStatus.textContent = "Preferences and custom quotes sent to your OmaStoic Desk.";
+      } else {
+        prefsStatus.textContent = "Preferences sent to your OmaStoic Desk.";
+      }
     } catch (err) {
       prefsStatus.textContent = err.message;
     }
