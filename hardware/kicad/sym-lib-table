@@ -1,4 +1,4 @@
 (sym_lib_table
   (version 7)
-  (lib (name "OmaStoic")(type "KiCad")(uri "${KIPRJMOD}/OmaStoic.kicad_sym")(options "")(descr "OmaStoic Desk Rev A symbols"))
+  (lib (name "OmaStoic")(type "KiCad")(uri "${KIPRJMOD}/OmaStoic.kicad_sym")(options "")(descr "OmaStoic Desk Rev B symbols"))
 )

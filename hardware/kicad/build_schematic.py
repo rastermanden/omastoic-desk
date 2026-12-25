@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate KiCad 9 schematic (omastoic_desk.kicad_sch) and project file (omastoic_desk.kicad_pro)
-for OmaStoic Desk Rev A (4-layer ESP32-C6-MINI-1-N4 + BQ25185 + TPS63802 + RV-8263-C7 + TPS22918 + GDEY0426T82 EPD + SC7A20H).
+for OmaStoic Desk Rev B (4-layer ESP32-C6-MINI-1-N4 + BQ25185 + TPS63802 + RV-8263-C7 + TPS22918 + GDEY0426T82 EPD + SC7A20H).
 Passes kicad-cli sch erc --exit-code-violations with 0 errors.
 """
 import json
@@ -220,7 +220,7 @@ place("OmaStoic:ESP32-C6-MINI-1", "U1", "ESP32-C6-MINI-1-N4", "RF_Module:ESP32-C
     "31": "UART0_TX", "32": "UART0_RX",
 })
 
-place("OmaStoic:USB4105", "J1", "TYPE-C-31-M-12", "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "C165948", 40.0, 45.0, {
+place("OmaStoic:USB4105", "J1", "USB4105-GF-A", "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "C3020560", 40.0, 45.0, {
     "A1": "GND", "A4": "VBUS", "A5": "USB_CC1", "B5": "USB_CC2", "A6": "USB_DP_RAW", "A7": "USB_DM_RAW"
 })
 place("OmaStoic:USBLC6", "D1", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", "C7519", 80.0, 45.0, {
@@ -324,9 +324,9 @@ sch_content = f"""(kicad_sch
   (uuid "{ROOT_UUID}")
   (paper "A3")
   (title_block
-    (title "OmaStoic Desk Rev A — Ultra-Low-Power E-Ink Controller")
+    (title "OmaStoic Desk Rev B — Ultra-Low-Power E-Ink Controller")
     (date "2026-12-21")
-    (rev "A")
+    (rev "B")
     (company "OmaStoic")
     (comment 1 "4-Layer FR-4 ENIG | ESP32-C6-MINI-1-N4 | GDEY0426T82 219 PPI 4-Gray E-Ink")
     (comment 2 "BQ25185 Standalone Power-Path Charger | TPS63802 11uA Buck-Boost | RV-8263-C7 190nA RTC")
@@ -349,11 +349,11 @@ pro_data = {
         "design_settings": {
             "defaults": {"board_outline_line_width": 0.1, "copper_line_width": 0.2, "silk_line_width": 0.12},
             "rules": {
-                "min_clearance": 0.127, "min_copper_edge_clearance": 0.3,
-                "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25,
+                "min_clearance": 0.15, "min_copper_edge_clearance": 0.3,
+                "min_hole_clearance": 0.18, "min_hole_to_hole": 0.25,
                 "min_silk_clearance": 0.0, "min_text_height": 0.6, "min_text_thickness": 0.1,
-                "min_through_hole_diameter": 0.3, "min_track_width": 0.127,
-                "min_via_annular_width": 0.1, "min_via_diameter": 0.45, "solder_mask_min_width": 0.0
+                "min_through_hole_diameter": 0.25, "min_track_width": 0.15,
+                "min_via_annular_width": 0.08, "min_via_diameter": 0.4, "solder_mask_min_width": 0.0
             },
             "rule_severities": {
                 "silk_over_copper": "ignore", "silk_overlap": "ignore",
@@ -372,6 +372,6 @@ sym_lib_content = "(kicad_symbol_lib\n  (version 20241209)\n  (generator \"kicad
     d.replace('(symbol "OmaStoic:', '(symbol "', 1) for d in lib_defs
 ) + "\n)\n"
 (ROOT / "OmaStoic.kicad_sym").write_text(sym_lib_content, encoding="utf-8")
-(ROOT / "sym-lib-table").write_text('(sym_lib_table\n  (version 7)\n  (lib (name "OmaStoic")(type "KiCad")(uri "${KIPRJMOD}/OmaStoic.kicad_sym")(options "")(descr "OmaStoic Desk Rev A symbols"))\n)\n', encoding="utf-8")
-(ROOT / "fp-lib-table").write_text('(fp_lib_table\n  (version 7)\n  (lib (name "OmaStoic")(type "KiCad")(uri "${KIPRJMOD}/OmaStoic.pretty")(options "")(descr "OmaStoic Desk Rev A custom footprints"))\n)\n', encoding="utf-8")
+(ROOT / "sym-lib-table").write_text('(sym_lib_table\n  (version 7)\n  (lib (name "OmaStoic")(type "KiCad")(uri "${KIPRJMOD}/OmaStoic.kicad_sym")(options "")(descr "OmaStoic Desk Rev B symbols"))\n)\n', encoding="utf-8")
+(ROOT / "fp-lib-table").write_text('(fp_lib_table\n  (version 7)\n  (lib (name "OmaStoic")(type "KiCad")(uri "${KIPRJMOD}/OmaStoic.pretty")(options "")(descr "OmaStoic Desk Rev B custom footprints"))\n  (lib (name "Jensen_Logo")(type "KiCad")(uri "${KIPRJMOD}/Jensen_Logo.pretty")(options "")(descr "Jensen raster-J brand logo footprints"))\n)\n', encoding="utf-8")
 print("Generated omastoic_desk.kicad_sch and omastoic_desk.kicad_pro")
