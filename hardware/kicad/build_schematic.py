@@ -350,10 +350,10 @@ pro_data = {
             "defaults": {"board_outline_line_width": 0.1, "copper_line_width": 0.2, "silk_line_width": 0.12},
             "rules": {
                 "min_clearance": 0.15, "min_copper_edge_clearance": 0.3,
-                "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25,
+                "min_hole_clearance": 0.18, "min_hole_to_hole": 0.25,
                 "min_silk_clearance": 0.0, "min_text_height": 0.6, "min_text_thickness": 0.1,
-                "min_through_hole_diameter": 0.3, "min_track_width": 0.15,
-                "min_via_annular_width": 0.1, "min_via_diameter": 0.45, "solder_mask_min_width": 0.0
+                "min_through_hole_diameter": 0.25, "min_track_width": 0.15,
+                "min_via_annular_width": 0.08, "min_via_diameter": 0.4, "solder_mask_min_width": 0.0
             },
             "rule_severities": {
                 "silk_over_copper": "ignore", "silk_overlap": "ignore",

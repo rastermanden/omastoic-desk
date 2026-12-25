@@ -250,9 +250,10 @@ def add_polarity_mark(fp):
             candidates.append((p1x + dist * math.cos(a), p1y + dist * math.sin(a)))
     dot_xy = next(((cx, cy) for cx, cy in candidates if clear_of_pads(cx, cy, rad=0.35)), (fx1 - 0.6, p1y))
 
+    silk_lyr = pcbnew.B_SilkS if fp.IsFlipped() else pcbnew.F_SilkS
     c = pcbnew.PCB_SHAPE(fp)
     c.SetShape(pcbnew.SHAPE_T_CIRCLE)
-    c.SetLayer(pcbnew.F_SilkS)
+    c.SetLayer(silk_lyr)
     c.SetWidth(mm(0.15))
     c.SetFilled(True)
     c.SetCenter(pt(dot_xy[0], dot_xy[1]))
@@ -260,14 +261,16 @@ def add_polarity_mark(fp):
     fp.Add(c)
 
     if ref in ("D2", "D3", "D4"):
-        bar_x = fx1 - 0.35
-        if all(not ((bx1 - 0.2) <= bar_x <= (bx2 + 0.2)) for bx1, by1, bx2, by2 in pad_boxes):
+        # Rotation-safe cathode bar perpendicular to (ux, uy) past pad 1
+        bx, by = p1x + ux * 1.12, p1y + uy * 1.12
+        px_perp, py_perp = -uy * 0.75, ux * 0.75
+        if clear_of_pads(bx, by, rad=0.20) and clear_of_pads(bx + px_perp, by + py_perp, rad=0.15) and clear_of_pads(bx - px_perp, by - py_perp, rad=0.15):
             ln = pcbnew.PCB_SHAPE(fp)
             ln.SetShape(pcbnew.SHAPE_T_SEGMENT)
-            ln.SetLayer(pcbnew.F_SilkS)
+            ln.SetLayer(silk_lyr)
             ln.SetWidth(mm(0.18))
-            ln.SetStart(pt(bar_x, p1y - 0.75))
-            ln.SetEnd(pt(bar_x, p1y + 0.75))
+            ln.SetStart(pt(bx - px_perp, by - py_perp))
+            ln.SetEnd(pt(bx + px_perp, by + py_perp))
             fp.Add(ln)
 
 # =============================================================================
@@ -407,10 +410,10 @@ add_silk("OmaStoic Desk Rev B", 100.0, 103.5, pcbnew.B_SilkS, size=1.1, thick=0.
 add_silk("BAT+ (PIN1)", 71.5, 87.6, pcbnew.F_SilkS, size=0.80, thick=0.15)
 add_silk("RF KEEPOUT", 100.0, 80.0, pcbnew.B_SilkS, size=0.80, thick=0.15, mirrored=True)
 
-# Owner logo: Jensen raster-J (8 mm, top silkscreen, board-only / excluded from BOM & CPL)
+# Owner logo: Jensen raster-J (6 mm, top silkscreen, board-only / excluded from BOM & CPL)
 logo_fp = pcbnew.FootprintLoad(str(ROOT / "Jensen_Logo.pretty"), "Jensen_Logo_6mm")
 if logo_fp is None:
-    raise RuntimeError("Failed to load Jensen_Logo.pretty:Jensen_Logo_8mm")
+    raise RuntimeError("Failed to load Jensen_Logo.pretty:Jensen_Logo_6mm")
 board.Add(logo_fp)
 logo_fp.SetReference("LOGO1")
 logo_fp.SetValue("Jensen_Logo")
@@ -576,11 +579,12 @@ passive_pad_boxes = []
 for fp in board.GetFootprints():
     ref = fp.GetReference()
     fpn = str(fp.GetFPID().GetLibItemName())
-    if ref and ref[0] in "RCL" and len(list(fp.Pads())) == 2 and any(s in fpn for s in ("0402", "0603")):
+    if ref and ref[0] in "RCL" and len(list(fp.Pads())) == 2 and any(s in fpn for s in ("0402", "0603", "0805")):
         for p in fp.Pads():
             bb = p.GetBoundingBox()
-            passive_pad_boxes.append((pcbnew.ToMM(bb.GetLeft()) - 0.35, pcbnew.ToMM(bb.GetTop()) - 0.35,
-                                      pcbnew.ToMM(bb.GetRight()) + 0.35, pcbnew.ToMM(bb.GetBottom()) + 0.35))
+            pad_m = 0.25 if "0805" in fpn else 0.35
+            passive_pad_boxes.append((pcbnew.ToMM(bb.GetLeft()) - pad_m, pcbnew.ToMM(bb.GetTop()) - pad_m,
+                                      pcbnew.ToMM(bb.GetRight()) + pad_m, pcbnew.ToMM(bb.GetBottom()) + pad_m))
 
 def inside_passive_pad(x, y):
     for bx1, by1, bx2, by2 in passive_pad_boxes:
@@ -724,7 +728,7 @@ mark_seg((80.8, 104.5), (75.2, 103.85), 1, net_id_map["BB_L1"], r=0.36)
 add_via(75.2, 103.85, "BB_L1")
 add_track((75.2, 103.85), (72.5, 103.85), "BB_L1", pcbnew.F_Cu, width=0.25)
 mark_seg((75.2, 103.85), (72.5, 103.85), 0, net_id_map["BB_L1"], r=0.35)
-# 8. U2 Pad 2 (+BATT, 80.4, 91.6) -> J2 Pad 1 (75.35, 92.5) directly
+# 8. U2 Pad 2 (+BATT, 81.4, 91.6) -> J2 Pad 1 (77.05, 92.5) directly
 for p1, p2 in [((81.4, 91.6), (77.9, 91.6)), ((77.9, 91.6), (77.05, 92.5))]:
     add_track(p1, p2, "+BATT", pcbnew.F_Cu, width=0.20)
     mark_seg(p1, p2, 0, net_id_map["+BATT"], r=0.33)
@@ -861,7 +865,7 @@ def find_free_via(px, py, L, nid, allow_zero=False):
                 continue
             if any(math.hypot(vx - hx, vy - hy) < MH_KEEPOUT_R + 0.35 for hx, hy in MH_COORDS):
                 continue
-            if (not allow_zero) and inside_passive_pad(vx, vy):
+            if inside_passive_pad(vx, vy):
                 continue
             gx, gy = xy_to_g(vx, vy)
             ok = True
@@ -989,7 +993,7 @@ if len(vbus_j1) >= 2:
 
 
 
-# (b) U2 thermal GND via at EP center (81.5, 92.0) + U3 thermal GND via at EP center (78.5, 105.0)
+# (b) U2 thermal GND via at EP center (82.5, 92.0) + U3 thermal GND via at EP center (78.5, 105.0)
 for vx, vy in ((82.5, 92.0), (78.5, 105.0)):
     v_ep = pcbnew.PCB_VIA(board)
     v_ep.SetPosition(pt(vx, vy))
@@ -1067,7 +1071,7 @@ def cleanup_duplicate_and_overlapping_tracks(brd):
             else:
                 kept.append(t)
 
-    # (c) Remove tiny dangling stub segments (< 0.30 mm) left by grid snapping or overlap dedup
+    # (c) Remove tiny dangling stub segments (<= 0.80 mm) left by grid snapping or overlap dedup
     removed_stubs = 0
     for _pass in range(8):
         tracks = [t for t in brd.GetTracks() if t.GetClass() == "PCB_TRACK"]
@@ -1133,9 +1137,13 @@ def cleanup_duplicate_and_overlapping_tracks(brd):
                     mids.append((u, px, py))
             if mids:
                 mids.sort()
+                dedup_mids = []
+                for u_val, px, py in mids:
+                    if not dedup_mids or math.hypot(px - dedup_mids[-1][0], py - dedup_mids[-1][1]) >= 0.006:
+                        dedup_mids.append((px, py))
                 w_mm = pcbnew.ToMM(t.GetWidth())
                 brd.Remove(t)
-                chain = [(sx, sy)] + [(px, py) for _, px, py in mids] + [(ex, ey)]
+                chain = [(sx, sy)] + dedup_mids + [(ex, ey)]
                 for a, b_pt in zip(chain, chain[1:]):
                     add_track(a, b_pt, netname, lyr, width=w_mm)
                 splits += len(mids)

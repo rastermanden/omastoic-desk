@@ -40,10 +40,10 @@ DRC exclusions: 0
 
 ## Track widths actually used (segment count)
 
-0.15 mm x 777, 0.2 mm x 949, 0.25 mm x 30
+0.15 mm x 777, 0.2 mm x 967, 0.25 mm x 30
 
 ## Summary
 
 - Changed vs KiCad defaults: min_clearance=0.15 (KiCad default 0.0); min_track_width=0.15 (KiCad default 0.2); min_copper_edge_clearance=0.3 (KiCad default 0.075); min_hole_clearance=0.18 (KiCad default 0.0); min_via_annular_width=0.08 (KiCad default 0.05); min_through_hole_diameter=0.25 (KiCad default 0.3)
 - Below JLCPCB/repo baseline: net class Default: clearance 0.15 < 0.2; board constraint min_clearance=0.15 < 0.2; board constraint min_track_width=0.15 < 0.2; tracks narrower than 0.20 mm: 0.15 mm x 777
-- Note (CalmPacer Rev 2.0 generator only): `hardware/rev-2.0/build_pcb.py` sets 0.127 mm rules deliberately (comment: "JLCPCB 4-layer 0.127mm rules") for 0.4 mm-pitch QFN-56 fanout. JLCPCB can build 0.127 mm on 4-layer boards, but the repo baseline is 0.20 mm; no explicit approval from Martin is recorded.
+- Note (OmaStoic Desk Rev B): `hardware/kicad/build_pcb.py` raises Default track width to 0.20 mm (power/normal signals 0.20-0.25 mm) and clearance/fine-pitch minimum to 0.15 mm (up from 0.127 mm / 0.13 mm in Rev A). 0.15 mm is the highest clean value compatible with J1 USB-C (0.175 mm pad gap), U2 BQ25185 (0.40 mm WSON-10) and J3 FPC (0.50 mm pitch), well above JLCPCB's 0.09 mm 4-layer minimum.
