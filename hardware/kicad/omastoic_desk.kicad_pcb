@@ -9040,7 +9040,7 @@
 	(footprint "Fiducial_1mm_Mask2mm"
 		(layer "F.Cu")
 		(uuid "9b5cfbac-0a95-48e0-bd0c-6d6d986a0b98")
-		(at 108.2 109.2)
+		(at 127.6 88.7)
 		(descr "Circular Fiducial, 1mm bare copper, 2mm soldermask opening (Level A)")
 		(tags "fiducial")
 		(property "Reference" "FID3"

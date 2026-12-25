@@ -30,7 +30,7 @@ BANNED_PARTS = [
     (r"\bDHT11\b|\bDHT22\b", "DHT11/22 sensor"),
     (r"\bHC-05\b|\bHC-06\b", "HC-05/06 BT Classic"),
     (r"\bY5V\b|\bZ5U\b", "Y5V/Z5U ceramic capacitor"),
-    (r"TYPE-C-31-M-12", "HRO TYPE-C-31-M-12 USB-C (use approved GCT USB4105-GF-A, LCSC C3020560)"),
+    (r"TYPE-C-31-M-12|\bC165948\b", "HRO TYPE-C-31-M-12 USB-C (use approved GCT USB4105-GF-A, LCSC C3020560)"),
 ]
 
 def check_usb_c_identity():
@@ -52,7 +52,7 @@ def check_usb_c_identity():
         pcb_val = j1.GetValue() if j1 else None
     except ImportError:
         m = re.search(r'\(property "Reference" "J1".*?\(property "Value" "([^"]+)"', PCB_PATH.read_text(encoding="utf-8"), re.S)
-        pcb_val = m.group(2) if m else None
+        pcb_val = m.group(1) if m else None
     ifc_mpn = ifc_lcsc = None
     in_j1 = False
     for line in (ROOT / "hardware" / "interfaces.yaml").read_text(encoding="utf-8").splitlines():

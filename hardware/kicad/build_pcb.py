@@ -422,7 +422,7 @@ logo_fp.Reference().SetVisible(False)
 logo_fp.Value().SetVisible(False)
 
 # 3 global fiducials, top side, 1 mm copper / 2 mm mask, asymmetric, >=3 mm from edge, outside RF keepout
-for _i, (_fx, _fy) in enumerate(((73.5, 100.6), (127.0, 110.6), (108.2, 109.2)), 1):
+for _i, (_fx, _fy) in enumerate(((73.5, 100.6), (127.0, 110.6), (127.6, 88.7)), 1):
     _fid = pcbnew.FootprintLoad(f"{SYS_FP}/Fiducial.pretty", "Fiducial_1mm_Mask2mm")
     if _fid is None:
         raise RuntimeError("Failed to load Fiducial_1mm_Mask2mm")
@@ -738,7 +738,8 @@ add_via(80.8, 104.5, "BB_L1")
 # B.Cu BB_L1 detours above U3's EP so three thermal vias fit inside the EP (25 Dec 2026)
 for _a, _b in (((80.8, 104.5), (80.8, 103.6)), ((80.8, 103.6), (75.2, 102.95)), ((75.2, 102.95), (75.2, 103.85))):
     add_track(_a, _b, "BB_L1", pcbnew.B_Cu, width=0.25)
-mark_seg((80.8, 104.5), (75.2, 103.85), 1, net_id_map["BB_L1"], r=0.36)
+for _a, _b in (((80.8, 104.5), (80.8, 103.6)), ((80.8, 103.6), (75.2, 102.95)), ((75.2, 102.95), (75.2, 103.85))):
+    mark_seg(_a, _b, 1, net_id_map["BB_L1"], r=0.36)
 add_via(75.2, 103.85, "BB_L1")
 add_track((75.2, 103.85), (72.5, 103.85), "BB_L1", pcbnew.F_Cu, width=0.25)
 mark_seg((75.2, 103.85), (72.5, 103.85), 0, net_id_map["BB_L1"], r=0.35)
