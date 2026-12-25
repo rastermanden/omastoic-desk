@@ -14,6 +14,7 @@ jobs:
     # KiCad 9 image so ERC, DRC, pcbnew geometry checks and STEP export really run in CI.
     container:
       image: kicad/kicad:9.0.2
+      options: --user root
     steps:
       - uses: actions/checkout@v4
       - name: Run deterministic hardware, interface, fit, Truth Gate and pre-order checks
