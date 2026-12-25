@@ -8,21 +8,21 @@ Rule: an agent must never change design rules or net classes silently; log every
 
 | Rule | Project | KiCad default | |
 |---|---:|---:|---|
-| min_clearance | 0.127 | 0.0 | **changed** |
-| min_track_width | 0.127 | 0.2 | **changed** |
+| min_clearance | 0.15 | 0.0 | **changed** |
+| min_track_width | 0.15 | 0.2 | **changed** |
 | min_copper_edge_clearance | 0.3 | 0.075 | **changed** |
 | min_hole_clearance | 0.18 | 0.0 | **changed** |
 | min_hole_to_hole | 0.25 | 0.25 |  |
 | min_via_diameter | 0.4 | 0.4 |  |
 | min_via_annular_width | 0.08 | 0.05 | **changed** |
 | min_through_hole_diameter | 0.25 | 0.3 | **changed** |
-| min_silk_clearance | 0.0 | 0.0 |  |
+| min_silk_clearance | 0 | 0.0 |  |
 
 ## Net classes
 
 | Class | clearance | track_width | via dia/drill | vs KiCad default | vs baseline 0.20/0.20 |
 |---|---:|---:|---|---|---|
-| Default | 0.127 | 0.15 | 0.5/0.3 | clearance 0.127 (default 0.2); track_width 0.15 (default 0.25); via_diameter 0.5 (default 0.6); via_drill 0.3 (default 0.4) | clearance 0.127 < 0.2; track 0.15 < 0.2 |
+| Default | 0.15 | 0.2 | 0.5/0.3 | clearance 0.15 (default 0.2); track_width 0.2 (default 0.25); via_diameter 0.5 (default 0.6); via_drill 0.3 (default 0.4) | clearance 0.15 < 0.2 |
 
 Net-class assignments: none  
 Net-class patterns: none  
@@ -40,10 +40,10 @@ DRC exclusions: 0
 
 ## Track widths actually used (segment count)
 
-0.13 mm x 1256, 0.14 mm x 231, 0.16 mm x 1, 0.18 mm x 320, 0.2 mm x 2, 0.25 mm x 42
+0.15 mm x 777, 0.2 mm x 949, 0.25 mm x 30
 
 ## Summary
 
-- Changed vs KiCad defaults: min_clearance=0.127 (KiCad default 0.0); min_track_width=0.127 (KiCad default 0.2); min_copper_edge_clearance=0.3 (KiCad default 0.075); min_hole_clearance=0.18 (KiCad default 0.0); min_via_annular_width=0.08 (KiCad default 0.05); min_through_hole_diameter=0.25 (KiCad default 0.3)
-- Below JLCPCB/repo baseline: net class Default: clearance 0.127 < 0.2, track 0.15 < 0.2; board constraint min_clearance=0.127 < 0.2; board constraint min_track_width=0.127 < 0.2; tracks narrower than 0.20 mm: 0.13 mm x 1256, 0.14 mm x 231, 0.16 mm x 1, 0.18 mm x 320
-- Note: no explicit approval from Martin for design rules below the 0.20 mm baseline is recorded here.
+- Changed vs KiCad defaults: min_clearance=0.15 (KiCad default 0.0); min_track_width=0.15 (KiCad default 0.2); min_copper_edge_clearance=0.3 (KiCad default 0.075); min_hole_clearance=0.18 (KiCad default 0.0); min_via_annular_width=0.08 (KiCad default 0.05); min_through_hole_diameter=0.25 (KiCad default 0.3)
+- Below JLCPCB/repo baseline: net class Default: clearance 0.15 < 0.2; board constraint min_clearance=0.15 < 0.2; board constraint min_track_width=0.15 < 0.2; tracks narrower than 0.20 mm: 0.15 mm x 777
+- Note (CalmPacer Rev 2.0 generator only): `hardware/rev-2.0/build_pcb.py` sets 0.127 mm rules deliberately (comment: "JLCPCB 4-layer 0.127mm rules") for 0.4 mm-pitch QFN-56 fanout. JLCPCB can build 0.127 mm on 4-layer boards, but the repo baseline is 0.20 mm; no explicit approval from Martin is recorded.

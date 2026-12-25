@@ -1,0 +1,70 @@
+# OmaStoic Desk Rev B — Machine-readable connector & interface contract (pcb-workflow §3.7)
+board: OmaStoic Desk Rev B
+connectors:
+  J1:
+    mates_with: USB-C cable (5 V charging + native ESP32-C6 USB-JTAG/Serial /setup flashing)
+    mpn: TYPE-C-31-M-12
+    lcsc: C165948
+    footprint: USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal
+    pitch_mm: 0.50
+    pins:
+      A1: GND
+      A4: VBUS
+      A5: USB_CC1
+      B5: USB_CC2
+      A6: USB_DP_RAW
+      A7: USB_DM_RAW
+    pcb_extra_pins:
+      A12: GND
+      B1: GND
+      B12: GND
+      S1: GND
+      A9: VBUS
+      B4: VBUS
+      B9: VBUS
+      B6: USB_DP_RAW
+      B7: USB_DM_RAW
+  J2:
+    mates_with: Protected 3.7 V single-cell LiPo battery pack (JST-PH 2-pin, pin 1 = BAT+, pin 2 = GND)
+    mpn: XY-S2B-PH-SM4-TB
+    lcsc: C54582899
+    footprint: JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal
+    pitch_mm: 2.00
+    pins:
+      "1": "+BATT"
+      "2": GND
+  J3:
+    mates_with: Good Display GDEY0426T82 4.26-inch E-Ink display (24-pin 0.50 mm FPC)
+    mpn: 05A20L24P
+    lcsc: C5362158
+    footprint: HanElectricity_05A20L24P_1x24-1MP_P0.50mm_Horizontal
+    pitch_mm: 0.50
+    pins:
+      "2": EPD_GDR
+      "3": EPD_RESE
+      "5": EPD_VSH2
+      "8": GND
+      "9": EPD_BUSY
+      "10": EPD_RST
+      "11": EPD_DC
+      "12": EPD_CS
+      "13": EPD_SCK
+      "14": EPD_MOSI
+      "15": "+3V3_EPD"
+      "16": "+3V3_EPD"
+      "17": GND
+      "18": EPD_VDD18
+      "20": EPD_VSH1
+      "21": EPD_PREVGH
+      "22": EPD_VSL
+      "23": EPD_PREVGL
+      "24": EPD_VCOM
+    pcb_extra_pins:
+      MP: GND
+test_points:
+  TP1: UART0_TX
+  TP2: UART0_RX
+  TP3: ESP_EN
+  TP4: ESP_BOOT
+  TP5: "+3V3"
+  TP6: GND

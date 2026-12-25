@@ -477,7 +477,7 @@ def run_geometry_checks(pcb_path):
         for v in vias:
             if v is exclude or v.GetNetname() != net or not v.IsOnLayer(L):
                 continue
-            if math.hypot(p[0] - v.GetPosition().x, p[1] - v.GetPosition().y) <= v.GetWidth() / 2:
+            if math.hypot(p[0] - v.GetPosition().x, p[1] - v.GetPosition().y) <= v.GetWidth(pcbnew.F_Cu) / 2:
                 res.append("via")
         for ref, pad in pads:
             if pad.GetNetname() == net and pad.IsOnLayer(L) and pad.HitTest(pcbnew.VECTOR2I(*p), 0):
@@ -624,7 +624,7 @@ def run_geometry_checks(pcb_path):
                     if PL == L:
                         continue
                     for z in zones:
-                        if z.GetNetname() == net and z.IsOnLayer(PL) and z.HitTestFilledArea(PL, v.GetPosition(), int(v.GetWidth() / 2)):
+                        if z.GetNetname() == net and z.IsOnLayer(PL) and z.HitTestFilledArea(PL, v.GetPosition(), int(v.GetWidth(PL) / 2)):
                             plane = True
             info.append(dict(pad=p.GetNumber(), net=net, area=round(comp_area(L, net, p.GetPosition()), 3), vias=len(vin), plane=plane))
         a, c = info

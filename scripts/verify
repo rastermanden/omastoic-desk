@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 python3 scripts/verify_hardware.py
+python3 scripts/verify_interfaces.py
+python3 mechanical/fit/verify_fit.py
 python3 scripts/verify_claims.py
 # Pre-order PCB checks (article "14 things to ask your AI agent before you order the PCB"): WARN for judgement items, FAIL exits non-zero.
 # Without pcbnew (KiCad-less CI) the geometry checks are SKIPped and only the design-rule log runs.
