@@ -30,7 +30,69 @@ BANNED_PARTS = [
     (r"\bDHT11\b|\bDHT22\b", "DHT11/22 sensor"),
     (r"\bHC-05\b|\bHC-06\b", "HC-05/06 BT Classic"),
     (r"\bY5V\b|\bZ5U\b", "Y5V/Z5U ceramic capacitor"),
+    (r"TYPE-C-31-M-12", "HRO TYPE-C-31-M-12 USB-C (use approved GCT USB4105-GF-A, LCSC C3020560)"),
 ]
+
+def check_usb_c_identity():
+    """BOM, PCB and interfaces.yaml must name the same USB-C MPN, and it must match the GCT USB4105 footprint."""
+    errs = []
+    bom_mpn = bom_fp = bom_lcsc = None
+    with BOM_PATH.open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            refs = [r.strip() for r in (row.get("Designator") or "").split(",")]
+            if "J1" in refs:
+                bom_mpn = (row.get("Comment") or "").strip()
+                bom_fp = (row.get("Footprint") or "").strip()
+                bom_lcsc = (row.get("LCSC Part #") or "").strip()
+    pcb_val = None
+    try:
+        import pcbnew
+        b = pcbnew.LoadBoard(str(PCB_PATH))
+        j1 = b.FindFootprintByReference("J1")
+        pcb_val = j1.GetValue() if j1 else None
+    except ImportError:
+        m = re.search(r'\(property "Reference" "J1".*?\(property "Value" "([^"]+)"', PCB_PATH.read_text(encoding="utf-8"), re.S)
+        pcb_val = m.group(2) if m else None
+    ifc_mpn = ifc_lcsc = None
+    in_j1 = False
+    for line in (ROOT / "hardware" / "interfaces.yaml").read_text(encoding="utf-8").splitlines():
+        if re.match(r"^  \S+:", line):
+            in_j1 = line.strip() == "J1:"
+            continue
+        if in_j1 and line.strip().startswith("mpn:"):
+            ifc_mpn = line.split(":", 1)[1].strip()
+        if in_j1 and line.strip().startswith("lcsc:"):
+            ifc_lcsc = line.split(":", 1)[1].strip()
+    if not bom_mpn or bom_mpn != pcb_val or bom_mpn != ifc_mpn:
+        errs.append(f"USB-C MPN mismatch: BOM={bom_mpn} PCB={pcb_val} interfaces.yaml={ifc_mpn}")
+    if bom_mpn and bom_fp and "USB4105" in bom_fp and not bom_mpn.startswith("USB4105"):
+        errs.append(f"USB-C BOM MPN {bom_mpn} does not match footprint {bom_fp}")
+    if ifc_lcsc and bom_lcsc and ifc_lcsc != bom_lcsc:
+        errs.append(f"USB-C LCSC mismatch: BOM={bom_lcsc} interfaces.yaml={ifc_lcsc}")
+    return errs
+
+
+def check_fiducials_and_u3_thermal_vias():
+    """Rev B: >=3 global fiducials on top; U3 exposed pad has 3 thermal GND vias (max that fit the 0.84 mm EP width)."""
+    errs = []
+    try:
+        import pcbnew
+    except ImportError:
+        n_fid = PCB_PATH.read_text(encoding="utf-8").count('(property "Reference" "FID')
+        if n_fid < 3:
+            errs.append(f"expected >=3 global fiducials, found {n_fid}")
+        return errs
+    b = pcbnew.LoadBoard(str(PCB_PATH))
+    fids = [f for f in b.GetFootprints() if str(f.GetFPID().GetLibItemName()).startswith("Fiducial")]
+    if len(fids) < 3 or any(f.IsFlipped() for f in fids):
+        errs.append(f"expected >=3 top-side global fiducials, found {len(fids)}")
+    u3 = b.FindFootprintByReference("U3")
+    ep = next(p for p in u3.Pads() if p.GetNumber() == "11")
+    n = sum(1 for t in b.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND" and ep.HitTest(t.GetPosition()))
+    if n < 3:
+        errs.append(f"U3 exposed pad has {n} thermal GND vias, expected >=3")
+    return errs
+
 
 errors = []
 for req in (BOM_PATH, CPL_PATH, GERBERS_ZIP, SCH_PATH, PCB_PATH):
@@ -121,9 +183,14 @@ if kicad_cli:
         if drc.returncode != 0:
             errors.append(f"kicad-cli DRC failed (rc={drc.returncode}): {drc_rpt.read_text()[:300]}")
 
+errors.extend(check_usb_c_identity())
+errors.extend(check_fiducials_and_u3_thermal_vias())
+
 if errors:
     print("\n".join(errors))
     sys.exit(1)
 
 note = " + KiCad 9 ERC=0 / DRC=0" if kicad_cli else " (static CI mode)"
 print(f"hardware OK: 4-layer PCB, {bom_rows} BOM lines, {len(bom_refs)} BOM<->CPL 1:1 parts, 0 banned parts, 4-layer RF keepout verified{note}")
+
+

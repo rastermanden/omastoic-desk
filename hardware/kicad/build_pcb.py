@@ -304,7 +304,7 @@ place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R16", "10k", 102.5, 99.0, 
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R17", "10k", 106.5, 99.0, 0, pin_nets={"1": "+3V3", "2": "ESP_BOOT"})
 
 # USB-C (bottom center) + ESD + CC resistors
-j1 = place_fp("Connector_USB.pretty", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "J1", "TYPE-C-31-M-12",
+j1 = place_fp("Connector_USB.pretty", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "J1", "USB4105-GF-A",
               100.0, 118.4, rot_deg=0,
               pin_nets={"A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "S1": "GND",
                         "A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS",
@@ -420,6 +420,18 @@ logo_fp.SetValue("Jensen_Logo")
 logo_fp.SetPosition(pt(72.2, 110.6))
 logo_fp.Reference().SetVisible(False)
 logo_fp.Value().SetVisible(False)
+
+# 3 global fiducials, top side, 1 mm copper / 2 mm mask, asymmetric, >=3 mm from edge, outside RF keepout
+for _i, (_fx, _fy) in enumerate(((73.5, 100.6), (127.0, 110.6), (108.2, 109.2)), 1):
+    _fid = pcbnew.FootprintLoad(f"{SYS_FP}/Fiducial.pretty", "Fiducial_1mm_Mask2mm")
+    if _fid is None:
+        raise RuntimeError("Failed to load Fiducial_1mm_Mask2mm")
+    board.Add(_fid)
+    _fid.SetReference(f"FID{_i}")
+    _fid.SetPosition(pt(_fx, _fy))
+    _fid.Reference().SetVisible(False)
+    _fid.Value().SetVisible(False)
+    _fid.SetAttributes(_fid.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
 
 # =============================================================================
 # 3. 4-LAYER RF ANTENNA KEEPOUT ZONE (ALL 4 COPPER LAYERS: F.Cu, In1.Cu, In2.Cu, B.Cu)
@@ -723,7 +735,9 @@ mark_seg((81.4, 92.8), (82.5, 92.8), 0, net_id_map["GND"], r=0.26)
 add_track((79.5, 104.5), (80.8, 104.5), "BB_L1", pcbnew.F_Cu, width=0.20)
 mark_seg((79.5, 104.5), (80.8, 104.5), 0, net_id_map["BB_L1"], r=0.33)
 add_via(80.8, 104.5, "BB_L1")
-add_track((80.8, 104.5), (75.2, 103.85), "BB_L1", pcbnew.B_Cu, width=0.25)
+# B.Cu BB_L1 detours above U3's EP so three thermal vias fit inside the EP (25 Dec 2026)
+for _a, _b in (((80.8, 104.5), (80.8, 103.6)), ((80.8, 103.6), (75.2, 102.95)), ((75.2, 102.95), (75.2, 103.85))):
+    add_track(_a, _b, "BB_L1", pcbnew.B_Cu, width=0.25)
 mark_seg((80.8, 104.5), (75.2, 103.85), 1, net_id_map["BB_L1"], r=0.36)
 add_via(75.2, 103.85, "BB_L1")
 add_track((75.2, 103.85), (72.5, 103.85), "BB_L1", pcbnew.F_Cu, width=0.25)
@@ -994,7 +1008,8 @@ if len(vbus_j1) >= 2:
 
 
 # (b) U2 thermal GND via at EP center (82.5, 92.0) + U3 thermal GND via at EP center (78.5, 105.0)
-for vx, vy in ((82.5, 92.0), (78.5, 105.0)):
+# U3 EP (0.84 x 2.4 mm) takes three 0.5/0.3 mm GND vias in a column; TI gives no via count, 3x3/5 cannot fit the 0.84 mm width
+for vx, vy in ((82.5, 92.0), (78.5, 105.0), (78.5, 104.25), (78.5, 105.75)):
     v_ep = pcbnew.PCB_VIA(board)
     v_ep.SetPosition(pt(vx, vy))
     v_ep.SetWidth(pcbnew.F_Cu, mm(0.50))

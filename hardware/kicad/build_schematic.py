@@ -220,7 +220,7 @@ place("OmaStoic:ESP32-C6-MINI-1", "U1", "ESP32-C6-MINI-1-N4", "RF_Module:ESP32-C
     "31": "UART0_TX", "32": "UART0_RX",
 })
 
-place("OmaStoic:USB4105", "J1", "TYPE-C-31-M-12", "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "C165948", 40.0, 45.0, {
+place("OmaStoic:USB4105", "J1", "USB4105-GF-A", "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "C3020560", 40.0, 45.0, {
     "A1": "GND", "A4": "VBUS", "A5": "USB_CC1", "B5": "USB_CC2", "A6": "USB_DP_RAW", "A7": "USB_DM_RAW"
 })
 place("OmaStoic:USBLC6", "D1", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", "C7519", 80.0, 45.0, {

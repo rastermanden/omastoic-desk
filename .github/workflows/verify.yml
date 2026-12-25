@@ -1,0 +1,20 @@
+name: Verify OmaStoic Desk
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    # KiCad 9 image so ERC, DRC, pcbnew geometry checks and STEP export really run in CI.
+    container:
+      image: kicad/kicad:9.0.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run deterministic hardware, interface, fit, Truth Gate and pre-order checks
+        run: ./scripts/verify

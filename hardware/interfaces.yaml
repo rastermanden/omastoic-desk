@@ -3,8 +3,8 @@ board: OmaStoic Desk Rev B
 connectors:
   J1:
     mates_with: USB-C cable (5 V charging + native ESP32-C6 USB-JTAG/Serial /setup flashing)
-    mpn: TYPE-C-31-M-12
-    lcsc: C165948
+    mpn: USB4105-GF-A
+    lcsc: C3020560
     footprint: USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal
     pitch_mm: 0.50
     pins:
