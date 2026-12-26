@@ -8,4 +8,9 @@ python3 scripts/verify_claims.py
 # Without pcbnew (KiCad-less CI) the geometry checks are SKIPped and only the design-rule log runs.
 python3 scripts/preorder_checks.py hardware/kicad/omastoic_desk.kicad_pcb --bom hardware/kicad/fab/bom.csv
 
+echo "==> Banned-parts gate (normalized MPN + LCSC column)"
+python3 scripts/check_banned_parts.py
+echo "==> Banned-parts negative test"
+python3 scripts/test_banned_parts.py
+
 echo "ALL VERIFICATION GATES PASSED."
